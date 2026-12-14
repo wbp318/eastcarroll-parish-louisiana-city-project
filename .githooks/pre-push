@@ -1,0 +1,15 @@
+#!/bin/sh
+# Mirror this repo's docs into the Obsidian vault on every push to main.
+# Never blocks the push. Rules: docs/obsidian-sync.md. Turn off: OBSIDIAN_SYNC=0 git push
+
+pushing_main=no
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$remote_ref" = "refs/heads/main" ] && pushing_main=yes
+done
+
+[ "$pushing_main" = yes ] || exit 0
+
+root="$(git rev-parse --show-toplevel)"
+if command -v python >/dev/null 2>&1; then py=python; else py=python3; fi
+"$py" "$root/tools/obsidian_sync.py" </dev/null || true
+exit 0
