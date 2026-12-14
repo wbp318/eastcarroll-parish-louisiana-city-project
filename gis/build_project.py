@@ -39,6 +39,10 @@ OPTIONS = [
     ("D_all_rural",   "D  Entire rural parish (everything outside Lake Providence)", None, "#1b5e20"),
     ("E_hwy65_north", "E  US-65 / river corridor north (lat >= 32.840, lon >= -91.260)", 32.840, "#00838f", -91.260),
     ("F_hwy65_wide",  "F  US-65 / river corridor wide (lat >= 32.820, lon >= -91.260)", 32.820, "#3949ab", -91.260),
+    ("H_north_transylvania", "H  North + Transylvania (west-side corridor; lat >= 32.64, lon >= -91.30)", None, "#0277bd"),
+    ("I_north_trans_sond", "I  North + Transylvania + Sondheimer (lat >= 32.50, lon >= -91.30)", None, "#ff6f00"),
+    ("J_H_plus_town_south", "J  H + south part of Lake Providence limits (needs LP de-annexation)", None, "#c62828"),
+    ("K_I_plus_town_south", "K  I + south part of Lake Providence limits (needs LP de-annexation)", None, "#4e342e"),
     ("G_north_west",  "G  North, west of US-65 (lat >= 32.840, lon < -91.260)", 32.840, "#455a64", None, -91.260),
 ]
 
@@ -93,6 +97,15 @@ bld_all = QgsVectorLayer(MSB + "|layername=ms_buildings", "bld", "ogr")
 bld = run("native:clip", INPUT=bld_all, OVERLAY=county)
 bld_cent = run("native:centroids", INPUT=bld)
 
+TOWN_SOUTH_LAT = 32.805   # town blocks south of this = 'south part of LP limits'
+def _strip(f, in_town, latmin):
+    return (not in_town) and float(f["INTPTLON20"]) >= -91.30 and float(f["INTPTLAT20"]) >= latmin
+CUSTOM = {
+    "H_north_transylvania": lambda f, t: _strip(f, t, 32.64),
+    "I_north_trans_sond":   lambda f, t: _strip(f, t, 32.50),
+    "J_H_plus_town_south":  lambda f, t: _strip(f, t, 32.64) or (t and float(f["INTPTLAT20"]) < TOWN_SOUTH_LAT),
+    "K_I_plus_town_south":  lambda f, t: _strip(f, t, 32.50) or (t and float(f["INTPTLAT20"]) < TOWN_SOUTH_LAT),
+}
 rows = []
 opt_layers = {}
 for key, label, cut, color, *extra in OPTIONS:
@@ -101,6 +114,10 @@ for key, label, cut, color, *extra in OPTIONS:
     ids = []
     for f in blocks_poly.getFeatures():
         gid = f["GEOID20"]
+        if key in CUSTOM:
+            if CUSTOM[key](f, gid in in_town_ids):
+                ids.append(gid)
+            continue
         if gid in in_town_ids:
             continue
         if cut is not None and float(f["INTPTLAT20"]) < cut:
@@ -149,6 +166,7 @@ town_l = save(town, "lake_providence_town"); lake_l = save(lake, "lake_providenc
 county_ly = save(county, "east_carroll_parish"); blocks_l = save(blocks_poly, "census_blocks_2020")
 roads_l = save(roads, "roads"); places_l = save(other_places, "places")
 water_l = save(water, "water"); bld_l = save(bld, "buildings_ms")
+comm_l = save(QgsVectorLayer(os.path.join(RAW, "geofabrik", "ec_osm.gpkg") + "|layername=osm_places", "pl", "ogr"), "communities")
 osm_roads = QgsVectorLayer(os.path.join(RAW, "geofabrik", "ec_osm.gpkg") + "|layername=osm_lines", "osm_roads", "ogr")
 osm_roads_l = save(run("native:clip", INPUT=osm_roads, OVERLAY=county), "osm_roads")
 
@@ -188,8 +206,15 @@ base_street = QgsRasterLayer(XYZ.format("World_Street_Map"), "Basemap: Esri Stre
 base_img = QgsRasterLayer(XYZ.format("World_Imagery"), "Basemap: Esri Satellite imagery (needs internet)", "wms")
 
 outline_only(county_ly, "#555555", 0.7, dash=True)
-outline_only(town_l, "#222222", 0.8, dash=True)
-label(town_l, "'Town of Lake Providence\n(already incorporated - excluded)'", 8, True, "#222222")
+tsym = QgsFillSymbol(); tsym.deleteSymbolLayer(0)
+tf = QgsSimpleFillSymbolLayer(); tf.setFillColor(QColor(70, 70, 70, 60)); tf.setStrokeStyle(Qt.NoPen); tsym.appendSymbolLayer(tf)
+tsym.appendSymbolLayer(QgsSimpleLineSymbolLayer(QColor("white"), 3.6))
+tl = QgsSimpleLineSymbolLayer(QColor("#000000"), 1.8); tl.setPenStyle(Qt.DashLine); tsym.appendSymbolLayer(tl)
+town_l.setRenderer(QgsSingleSymbolRenderer(tsym))
+label(town_l, "'TOWN OF LAKE PROVIDENCE' || char(10) || '(existing limits - not available)'", 10, True, "#000000")
+csym = QgsMarkerSymbol.createSimple({"name": "circle", "color": "#ffffff", "outline_color": "#000000", "outline_width": "0.5", "size": "2.6"})
+comm_l.setRenderer(QgsSingleSymbolRenderer(csym))
+label(comm_l, '"name"', 9, True, "#000000")
 outline_only(places_l, "#777777", 0.4)
 bsym = QgsFillSymbol.createSimple({"color": "#455a64", "outline_color": "#263238", "outline_width": "0.12"})
 bld_l.setRenderer(QgsSingleSymbolRenderer(bsym)); bld_l.setScaleBasedVisibility(True); bld_l.setMinimumScale(120000); bld_l.setMaximumScale(0)
@@ -219,17 +244,17 @@ for key, (ly, lbl, color, pop) in opt_layers.items():
     option_style(ly, color); ly.setName(f"{lbl}  [{pop:,} pop]")
     label(ly, f"'{key.split('_')[0]}  -  {pop:,} people'", 13, True, color, buf="white")
     opts.append(ly)
-for ly, nm in [(town_l, "Town of Lake Providence limits"), (county_ly, "East Carroll Parish line"),
+for ly, nm in [(town_l, "Town of Lake Providence limits (existing)"), (comm_l, "Communities (OSM)"), (county_ly, "East Carroll Parish line"),
                (bld_l, "Houses & buildings (Microsoft footprints)"), (blocks_l, "2020 census blocks + population"),
                (osm_roads_l, "OSM roads (vector)"), (roads_l, "Census TIGER roads"), (lake_l, "Lake Providence (lake)"),
                (water_l, "Water"), (places_l, "Other places")]:
     ly.setName(nm)
-order = opts + [town_l, county_ly, bld_l, blocks_l, osm_roads_l, roads_l, lake_l, water_l, places_l, base_img, base_street]
+order = opts + [comm_l, town_l, county_ly, bld_l, blocks_l, osm_roads_l, roads_l, lake_l, water_l, places_l, base_img, base_street]
 for ly in order:
     proj.addMapLayer(ly, False); root.addLayer(ly)
 def vis(ly, on): root.findLayer(ly.id()).setItemVisibilityChecked(on)
 for ly in order: vis(ly, False)
-for ly in [town_l, county_ly, bld_l, base_street]: vis(ly, True)
+for ly in [comm_l, town_l, county_ly, bld_l, base_street]: vis(ly, True)
 vis([l for k, (l, *_r) in opt_layers.items() if k.startswith("B_")][0], True)
 
 _tr = QgsCoordinateTransform(CRS, proj.crs(), proj.transformContext())
@@ -278,10 +303,10 @@ def layout_pdf(key, rect):
     QgsLayoutExporter(lay).exportToPdf(os.path.join(OUTD, f"layout_{key}.pdf"), QgsLayoutExporter.PdfExportSettings())
 
 for key in opt_layers:
-    render(os.path.join(OUTD, f"option_{key}.png"), key, northrect if key != "D_all_rural" else county_ly.extent())
+    render(os.path.join(OUTD, f"option_{key}.png"), key, northrect if key[0] not in "DHIJK" else county_ly.extent())
 render(os.path.join(OUTD, "option_B_closeup.png"), "B_north_shore", QgsRectangle(-91.215, 32.80, -91.13, 32.87))
 for key in opt_layers:
-    layout_pdf(key, northrect if key != "D_all_rural" else county_ly.extent())
+    layout_pdf(key, northrect if key[0] not in "DHIJK" else county_ly.extent())
 only_option([k for k in opt_layers if k.startswith("B_")][0])
 proj.write(qgz)
 app.exitQgis()

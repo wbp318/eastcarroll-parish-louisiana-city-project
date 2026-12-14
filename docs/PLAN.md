@@ -29,6 +29,10 @@
 | E | US-65 / river corridor north | 298 | 74 | 195 | 49 | Yes | **No (3 parts)** | Fails contiguity as drawn |
 | F | US-65 corridor wide | 326 | 79 | 213 | 54 | Yes | **No (3 parts)** | Fails contiguity as drawn |
 | G | North, west of US-65 | 61 | 42 | 40 | 10 | **No** | yes | Not viable |
+| H | North + Transylvania (west-side corridor around the town) | 3,142 | 247 | ~2,050 | ~512 | Yes | yes | Viable on paper; swallows most of the rural parish (see 2a) |
+| I | North + Transylvania + Sondheimer | 3,493 | 330 | ~2,280 | ~570 | Yes | yes | Same as H, plus the far south |
+| J | H + south part of Lake Providence limits | 5,134 | 248 | ~3,350 | ~838 | Yes | yes | **Needs LP to give up territory**; pop > 5,000 = "city" class |
+| K | I + south part of Lake Providence limits | 5,485 | 331 | ~3,570 | ~893 | Yes | yes | Same as J, plus the far south |
 
 Notes:
 - Elector counts are scaled from parish-wide registered voters / population (4,881 / 7,459, Oct 2022) [E]. **The registrar's actual count (reported within 10 business days of filing) replaces these** [V R.S. 33:1(B)].
@@ -37,6 +41,15 @@ Notes:
 - Lake Providence's lake (Lk Providence) extends north of the town limit; the lake's north end is in the unincorporated area for B/C.
 - Every boundary should follow census-block edges where possible so the population count is exact and defensible. The final legal description needs a licensed surveyor.
 - **Map files:** `gis/louisiana_city.qgz` (QGIS project, all options as toggleable layers, block-level population choropleth, roads, water, town limits); A3 layout PDFs `gis/out/layout_*.pdf`; PNGs `gis/out/option_*.png`; table `gis/out/options_summary.csv`. Rebuild with `gis/build_project.py`.
+
+
+### 2a. Options H-K: Transylvania, Sondheimer, and part of Lake Providence (added v0.3.0)
+
+- **How H/I were drawn:** every non-town census block with longitude >= -91.30 and latitude >= 32.64 (H, reaches Transylvania at ~32.68) or >= 32.50 (I, reaches Sondheimer at ~32.55). Transylvania is ~8 mi and Sondheimer ~15 mi south of Lake Providence, so the area must wrap around the **west** side of the town to stay contiguous. That pulls in most of the rural west parish, which is why H is 3,142 people, not a few hundred. A narrow ribbon along US-65 / LA-134 would need a hand-drawn boundary (a surveyor or manual QGIS edit).
+- **J/K "south part of Lake Providence limits":** modelled as town blocks with an interior point south of lat 32.805 (about 1,990 people, the dense core). **This is only legal if Lake Providence's limits shrink first.** The incorporation statute covers *unincorporated* area (R.S. 33:1). We have **not** researched de-annexation of town territory; it is an open question (issue filed). Lake Providence would very likely sue under the R.S. 33:4 adverse-effects test.
+- **Classification jump:** J (5,134) and K (5,485) exceed 5,000, which makes the new municipality a **city** under R.S. 33:341 (5-9 aldermen under 33:382, not 3). That raises costs and officers, and the 5,000 line is close enough that a recount matters.
+- **Signature burden and electorate:** H-K have 500-900 signatures to collect and an electorate large enough to be a real, contested election.
+- **Recommendation unchanged:** B/C stay the base case. H/I are the "if needed" expansion; J/K only if LP agrees.
 
 ## 3. Other viable paths (compared)
 

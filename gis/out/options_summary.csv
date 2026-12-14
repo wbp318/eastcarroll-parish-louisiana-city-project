@@ -5,4 +5,8 @@ C  North Shore wide (lat >= 32.820),392,194,374,36,130.4,119.5,257,65,1,True
 D  Entire rural parish (everything outside Lake Providence),3872,1102,1833,171,439.1,417.3,2534,634,1,True
 "E  US-65 / river corridor north (lat >= 32.840, lon >= -91.260)",298,131,265,23,73.7,63.0,195,49,3,True
 "F  US-65 / river corridor wide (lat >= 32.820, lon >= -91.260)",326,146,288,28,79.3,68.3,213,54,3,True
+"H  North + Transylvania (west-side corridor; lat >= 32.64, lon >= -91.30)",3142,739,1259,102,246.5,228.5,2056,514,1,True
+"I  North + Transylvania + Sondheimer (lat >= 32.50, lon >= -91.30)",3493,920,1526,132,329.7,308.1,2286,572,1,True
+J  H + south part of Lake Providence limits (needs LP de-annexation),5134,1617,2203,197,247.7,229.8,3360,840,1,True
+K  I + south part of Lake Providence limits (needs LP de-annexation),5485,1798,2470,227,331.0,309.3,3589,898,1,True
 "G  North, west of US-65 (lat >= 32.840, lon < -91.260)",61,37,71,6,42.2,42.2,40,10,1,False
