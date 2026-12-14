@@ -1,0 +1,28 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python compiles
+        run: python -m py_compile gis/build_project.py gis/sanitize_project.py tools/obsidian_sync.py tools/check_docs.py tools/check_data.py
+      - name: Docs have Mermaid diagrams, balanced fences, valid links
+        run: python tools/check_docs.py
+      - name: Option table is consistent and contiguous
+        run: python tools/check_data.py
+      - name: No author or user names leaked into the QGIS project or PDFs
+        run: |
+          mkdir -p /tmp/qgz && unzip -o -q gis/louisiana_city.qgz -d /tmp/qgz
+          if grep -rIl -E 'C:\\Users\\|/Users/|/home/' /tmp/qgz; then echo "local path leaked"; exit 1; fi
+          if grep -a -h -o '/Author ([^)]*)' gis/out/*.pdf | grep -v 'Louisiana City project'; then echo "PDF author metadata leaked"; exit 1; fi
+          if grep -rIl -i 'wbp31' /tmp/qgz; then echo "username in project"; exit 1; fi
