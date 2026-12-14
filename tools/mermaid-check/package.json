@@ -1,0 +1,9 @@
+{
+  "name": "mermaid-check",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Parses every Mermaid block in the repo's Markdown with the real Mermaid parser",
+  "type": "module",
+  "scripts": { "check": "node check.mjs" },
+  "dependencies": { "jsdom": "^26.0.0", "mermaid": "^11.4.0" }
+}
