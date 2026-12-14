@@ -37,6 +37,9 @@ OPTIONS = [
     ("B_north_shore", "B  North Shore + north (lat >= 32.840, past town limit)", 32.840, "#d95f02"),
     ("C_north_wide",  "C  North Shore wide (lat >= 32.820)", 32.820, "#7570b3"),
     ("D_all_rural",   "D  Entire rural parish (everything outside Lake Providence)", None, "#e7298a"),
+    ("E_hwy65_north", "E  US-65 / river corridor north (lat >= 32.840, lon >= -91.260)", 32.840, "#e6ab02", -91.260),
+    ("F_hwy65_wide",  "F  US-65 / river corridor wide (lat >= 32.820, lon >= -91.260)", 32.820, "#66a61e", -91.260),
+    ("G_north_west",  "G  North, west of US-65 (lat >= 32.840, lon < -91.260)", 32.840, "#a6761d", None, -91.260),
 ]
 
 def shp(name):
@@ -86,13 +89,20 @@ lat_by_id = {f["GEOID20"]: f["INTPTLAT20"] for f in blocks.getFeatures()}
 
 rows = []
 opt_layers = {}
-for key, label, cut, color in OPTIONS:
+for key, label, cut, color, *extra in OPTIONS:
+    lon_min = extra[0] if extra else None
+    lon_max = extra[1] if len(extra) > 1 else None
     ids = []
     for f in blocks_poly.getFeatures():
         gid = f["GEOID20"]
         if gid in in_town_ids:
             continue
         if cut is not None and float(f["INTPTLAT20"]) < cut:
+            continue
+        x = float(f["INTPTLON20"])
+        if lon_min is not None and x < lon_min:
+            continue
+        if lon_max is not None and x >= lon_max:
             continue
         ids.append(gid)
     idset = ",".join(f"'{i}'" for i in ids)
@@ -178,18 +188,21 @@ for ly, nm in [(roads_l, "Roads"), (water_l, "Water"), (lake_l, "Lake Providence
     ly.setName(nm); order.append(ly)
 for ly in order:
     proj.addMapLayer(ly, False)
-tree_order = [county_ly, *[o for o in order[:4]], town_l, places_l, lake_l, water_l, roads_l, blocks_l]
+tree_order = [county_ly, *[o for o in order[:len(OPTIONS)]], town_l, places_l, lake_l, water_l, roads_l, blocks_l]
 for ly in reversed(order):
     root.addLayer(ly)
 # order top->bottom: options, then context, blocks at bottom
 bottom = [county_ly, roads_l, town_l, places_l, lake_l, water_l, blocks_l]
-top = order[:4]
+top = order[:len(OPTIONS)]
 root.setHasCustomLayerOrder(True)
 root.setCustomLayerOrder(top + [county_ly, roads_l, town_l, places_l, lake_l, water_l, blocks_l])
 for k, (ly, *_r) in opt_layers.items():
     root.findLayer(ly.id()).setItemVisibilityChecked(k.startswith("B_"))
 root.findLayer(blocks_l.id()).setItemVisibilityChecked(True)
-root.findLayer(roads_l.id()).setItemVisibilityChecked(False)
+root.findLayer(roads_l.id()).setItemVisibilityChecked(True)
+roads_l.setSubsetString("\"MTFCC\" IN ('S1100','S1200')")
+roads_l.setRenderer(QgsSingleSymbolRenderer(QgsLineSymbol.createSimple({"color": "#333333", "width": "0.5"})))
+label(roads_l, '"FULLNAME"', 7, False, "#222222")
 
 qgz = os.path.join(ROOT, "louisiana_city.qgz")
 proj.write(qgz); print("wrote", qgz)
@@ -212,6 +225,34 @@ north = QgsRectangle(-91.27, 32.78, -91.05, 33.03)
 for key in opt_layers:
     render(os.path.join(OUTD, f"option_{key}.png"), key, ext)
 render(os.path.join(OUTD, "option_B_north_shore_zoom.png"), "B_north_shore", north)
+for k, (ly, *_r) in opt_layers.items():
+    root.findLayer(ly.id()).setItemVisibilityChecked(k.startswith("B_"))
+proj.write(qgz)
+
+# ---- print layouts: one PDF per option ------------------------------------
+from qgis.PyQt.QtCore import QRectF
+def layout_pdf(key, ext, name):
+    for k, (ly, *_r) in opt_layers.items():
+        root.findLayer(ly.id()).setItemVisibilityChecked(k == key)
+    lay = QgsPrintLayout(proj); lay.initializeDefaults(); lay.setName(name)
+    pg = lay.pageCollection().page(0); pg.setPageSize("A3", QgsLayoutItemPage.Orientation.Landscape)
+    m = QgsLayoutItemMap(lay); m.attemptSetSceneRect(QRectF(10, 20, 270, 270)); m.setFrameEnabled(True)
+    m.setExtent(ext); m.setLayers([l for l in root.customLayerOrder() if root.findLayer(l.id()).isVisible()])
+    lay.addLayoutItem(m)
+    t = QgsLayoutItemLabel(lay); t.setText(f"Louisiana City - {opt_layers[key][1]}"); t.setFont(QFont("Arial", 18, QFont.Bold))
+    t.attemptSetSceneRect(QRectF(10, 5, 400, 12)); lay.addLayoutItem(t)
+    lg = QgsLayoutItemLegend(lay); lg.setLinkedMap(m); lg.setAutoUpdateModel(True)
+    lg.attemptSetSceneRect(QRectF(285, 20, 120, 200)); lay.addLayoutItem(lg)
+    sb = QgsLayoutItemScaleBar(lay); sb.setLinkedMap(m); sb.setUnits(QgsUnitTypes.DistanceMiles); sb.setUnitLabel("mi")
+    sb.setNumberOfSegments(2); sb.setUnitsPerSegment(2); sb.attemptSetSceneRect(QRectF(285, 270, 100, 15)); lay.addLayoutItem(sb)
+    r = next(x for x in rows if x["option"] == opt_layers[key][1])
+    n = QgsLayoutItemLabel(lay)
+    n.setText(f"Pop (2020): {r['population']:,}   Area: {r['total_sq_mi']} sq mi   Est. electors: {r['est_electors']}   25% signatures: ~{r['sigs_needed_25pct']}   >200 inhabitants: {'YES' if r['passes_200_inhabitants'] else 'NO'}\nSource: Census TIGER 2024 / 2020 PL94-171 blocks. Estimates; not a legal boundary description.")
+    n.attemptSetSceneRect(QRectF(10, 292, 400, 12)); lay.addLayoutItem(n)
+    proj.layoutManager().addLayout(lay)
+    QgsLayoutExporter(lay).exportToPdf(os.path.join(OUTD, f"layout_{key}.pdf"), QgsLayoutExporter.PdfExportSettings())
+for key in opt_layers:
+    layout_pdf(key, north if key != "D_all_rural" else ext, "Layout " + key)
 for k, (ly, *_r) in opt_layers.items():
     root.findLayer(ly.id()).setItemVisibilityChecked(k.startswith("B_"))
 proj.write(qgz)
