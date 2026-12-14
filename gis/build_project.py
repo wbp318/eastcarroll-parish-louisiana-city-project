@@ -189,7 +189,7 @@ for ly, nm in [(roads_l, "Roads"), (water_l, "Water"), (lake_l, "Lake Providence
 for ly in order:
     proj.addMapLayer(ly, False)
 tree_order = [county_ly, *[o for o in order[:len(OPTIONS)]], town_l, places_l, lake_l, water_l, roads_l, blocks_l]
-for ly in reversed(order):
+for ly in order:
     root.addLayer(ly)
 # order top->bottom: options, then context, blocks at bottom
 bottom = [county_ly, roads_l, town_l, places_l, lake_l, water_l, blocks_l]
@@ -205,6 +205,9 @@ roads_l.setRenderer(QgsSingleSymbolRenderer(QgsLineSymbol.createSimple({"color":
 label(roads_l, '"FULLNAME"', 7, False, "#222222")
 
 qgz = os.path.join(ROOT, "louisiana_city.qgz")
+_ext = QgsRectangle(-91.27, 32.74, -91.05, 33.03)
+proj.viewSettings().setDefaultViewExtent(QgsReferencedRectangle(_ext, CRS))
+proj.viewSettings().setPresetFullExtent(QgsReferencedRectangle(_ext, CRS))
 proj.write(qgz); print("wrote", qgz)
 
 # ---- PNG renders -----------------------------------------------------------
