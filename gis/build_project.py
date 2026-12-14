@@ -33,13 +33,13 @@ ELECTOR_RATIO = 4881 / 7459
 
 # name, label, latitude cut (None = whole rural parish), colour
 OPTIONS = [
-    ("A_far_north",   "A  Far North (north of the lake, lat >= 32.865)", 32.865, "#1b9e77"),
-    ("B_north_shore", "B  North Shore + north (lat >= 32.840, past town limit)", 32.840, "#d95f02"),
-    ("C_north_wide",  "C  North Shore wide (lat >= 32.820)", 32.820, "#7570b3"),
-    ("D_all_rural",   "D  Entire rural parish (everything outside Lake Providence)", None, "#e7298a"),
-    ("E_hwy65_north", "E  US-65 / river corridor north (lat >= 32.840, lon >= -91.260)", 32.840, "#e6ab02", -91.260),
-    ("F_hwy65_wide",  "F  US-65 / river corridor wide (lat >= 32.820, lon >= -91.260)", 32.820, "#66a61e", -91.260),
-    ("G_north_west",  "G  North, west of US-65 (lat >= 32.840, lon < -91.260)", 32.840, "#a6761d", None, -91.260),
+    ("A_far_north",   "A  Far North (north of the lake, lat >= 32.865)", 32.865, "#00897b"),
+    ("B_north_shore", "B  North Shore + north (lat >= 32.840, past town limit)", 32.840, "#d81b60"),
+    ("C_north_wide",  "C  North Shore wide (lat >= 32.820)", 32.820, "#5e35b1"),
+    ("D_all_rural",   "D  Entire rural parish (everything outside Lake Providence)", None, "#1b5e20"),
+    ("E_hwy65_north", "E  US-65 / river corridor north (lat >= 32.840, lon >= -91.260)", 32.840, "#00838f", -91.260),
+    ("F_hwy65_wide",  "F  US-65 / river corridor wide (lat >= 32.820, lon >= -91.260)", 32.820, "#3949ab", -91.260),
+    ("G_north_west",  "G  North, west of US-65 (lat >= 32.840, lon < -91.260)", 32.840, "#455a64", None, -91.260),
 ]
 
 def shp(name):
@@ -87,6 +87,12 @@ joined = run("native:joinattributesbylocation", INPUT=blocks, PREDICATE=[0], JOI
 in_town_ids = {f["GEOID20"] for f in joined.getFeatures() if f["town_NAME"]}
 lat_by_id = {f["GEOID20"]: f["INTPTLAT20"] for f in blocks.getFeatures()}
 
+# Microsoft building footprints clipped to the parish (houses, barns, sheds - all structures)
+MSB = os.path.join(RAW, "msbuildings", "ec_buildings.gpkg")
+bld_all = QgsVectorLayer(MSB + "|layername=ms_buildings", "bld", "ogr")
+bld = run("native:clip", INPUT=bld_all, OVERLAY=county)
+bld_cent = run("native:centroids", INPUT=bld)
+
 rows = []
 opt_layers = {}
 for key, label, cut, color, *extra in OPTIONS:
@@ -118,8 +124,9 @@ for key, label, cut, color, *extra in OPTIONS:
     da.setEllipsoid("GRS80")
     sqmi = da.measureArea(g) / 2589988.11
     land = sum(f["ALAND20"] for f in sel.getFeatures()) / 2589988.11
+    nbld = run('native:extractbylocation', INPUT=bld_cent, PREDICATE=[0], INTERSECT=dis).featureCount()
     electors = round(pop * ELECTOR_RATIO)
-    rows.append(dict(option=label, population=pop, housing_units=hu, populated_blocks=pop_blocks,
+    rows.append(dict(option=label, population=pop, housing_units=hu, building_footprints=nbld, populated_blocks=pop_blocks,
                      total_sq_mi=round(sqmi, 1), land_sq_mi=round(land, 1),
                      est_electors=electors, sigs_needed_25pct=-(-electors // 4),
                      contiguous_parts=nparts, passes_200_inhabitants=pop > 200))
@@ -141,122 +148,140 @@ for ly, nm in [(town, "lake_providence_town"), (lake, "lake_providence_lake"), (
 town_l = save(town, "lake_providence_town"); lake_l = save(lake, "lake_providence_lake")
 county_ly = save(county, "east_carroll_parish"); blocks_l = save(blocks_poly, "census_blocks_2020")
 roads_l = save(roads, "roads"); places_l = save(other_places, "places")
-water_l = save(water, "water")
+water_l = save(water, "water"); bld_l = save(bld, "buildings_ms")
+osm_roads = QgsVectorLayer(os.path.join(RAW, "geofabrik", "ec_osm.gpkg") + "|layername=osm_lines", "osm_roads", "ogr")
+osm_roads_l = save(run("native:clip", INPUT=osm_roads, OVERLAY=county), "osm_roads")
 
 with open(os.path.join(OUTD, "options_summary.csv"), "w", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
 # ---- styling --------------------------------------------------------------
-def fill(layer, color, alpha=0.35, outline=None, width=0.5):
-    s = QgsFillSymbol.createSimple({"color": color, "outline_color": outline or color,
-                                    "outline_width": str(width)})
-    s.setOpacity(alpha); layer.setRenderer(QgsSingleSymbolRenderer(s))
+from qgis.PyQt.QtCore import Qt, QRectF
+from qgis.PyQt.QtGui import QImage, QPainter
 
-def label(layer, expr, size=8, bold=True, color="#000000"):
+def label(layer, expr, size=8, bold=True, color="#111111", minscale=0, maxscale=0, buf="white"):
     ts = QgsTextFormat(); ts.setFont(QFont("Arial", 1, QFont.Bold if bold else QFont.Normal)); ts.setSize(size)
     ts.setColor(QColor(color))
-    b = QgsTextBufferSettings(); b.setEnabled(True); b.setSize(1); b.setColor(QColor("white")); ts.setBuffer(b)
+    b = QgsTextBufferSettings(); b.setEnabled(True); b.setSize(1.2); b.setColor(QColor(buf)); ts.setBuffer(b)
     ls = QgsPalLayerSettings(); ls.fieldName = expr; ls.isExpression = True; ls.setFormat(ts)
+    if minscale:
+        ls.scaleVisibility = True; ls.minimumScale = minscale; ls.maximumScale = maxscale
     layer.setLabeling(QgsVectorLayerSimpleLabeling(ls)); layer.setLabelsEnabled(True)
 
-fill(county_ly, "#ffffff", 0.0, "#444444", 0.8)
-fill(water_l, "#a6cee3", 0.9, "#a6cee3", 0.05)
-fill(lake_l, "#6baed6", 1.0, "#3182bd", 0.3)
-fill(town_l, "#fdd0a2", 0.8, "#a63603", 0.7)
-# blocks: population choropleth
-cats = [(0, 0, "#f7f7f7", "0"), (1, 10, "#fee8c8", "1-10"), (11, 50, "#fdbb84", "11-50"),
-        (51, 200, "#e34a33", "51-200"), (201, 5000, "#7f0000", "200+")]
-blocks_l.setRenderer(QgsGraduatedSymbolRenderer("POP20", [
-    QgsRendererRange(lo, hi, QgsFillSymbol.createSimple({"color": c, "outline_color": "#bbbbbb", "outline_width": "0.05"}), lbl)
-    for lo, hi, c, lbl in [(a, b, c, d) for a, b, c, d in [(0, 0, "#f7f7f7", "0 people"), (1, 10, "#fee8c8", "1-10"),
-                           (11, 50, "#fdbb84", "11-50"), (51, 200, "#e34a33", "51-200"), (201, 5000, "#7f0000", "201+")]]]))
-roads_sym = QgsLineSymbol.createSimple({"color": "#555555", "width": "0.25"}); roads_l.setRenderer(QgsSingleSymbolRenderer(roads_sym))
-places_sym = QgsFillSymbol.createSimple({"color": "#fdd0a2", "outline_color": "#a63603", "outline_width": "0.5"})
-places_l.setRenderer(QgsSingleSymbolRenderer(places_sym)); label(places_l, '"NAME"', 9)
-label(town_l, "'Lake Providence\n(excluded - already a town)'", 8, True, "#a63603")
+def outline_only(layer, color, width, dash=False):
+    sym = QgsFillSymbol(); sym.deleteSymbolLayer(0)
+    fl = QgsSimpleFillSymbolLayer(); fl.setBrushStyle(Qt.NoBrush); fl.setStrokeStyle(Qt.NoPen); sym.appendSymbolLayer(fl)
+    ln = QgsSimpleLineSymbolLayer(QColor(color), width)
+    if dash: ln.setPenStyle(Qt.DashLine)
+    sym.appendSymbolLayer(ln); layer.setRenderer(QgsSingleSymbolRenderer(sym))
 
-proj = QgsProject.instance(); proj.setCrs(CRS); proj.setTitle("Louisiana City - East Carroll Parish incorporation")
+def option_style(layer, color):
+    sym = QgsFillSymbol(); sym.deleteSymbolLayer(0)
+    c = QColor(color); c.setAlpha(22)
+    fl = QgsSimpleFillSymbolLayer(); fl.setFillColor(c); fl.setStrokeStyle(Qt.NoPen); sym.appendSymbolLayer(fl)
+    sym.appendSymbolLayer(QgsSimpleLineSymbolLayer(QColor("white"), 2.2))      # casing
+    sym.appendSymbolLayer(QgsSimpleLineSymbolLayer(QColor(color), 1.2))        # colour line
+    layer.setRenderer(QgsSingleSymbolRenderer(sym))
+
+XYZ = "type=xyz&url=https://server.arcgisonline.com/ArcGIS/rest/services/{}/MapServer/tile/%7Bz%7D/%7By%7D/%7Bx%7D&zmax=19&zmin=0"
+base_street = QgsRasterLayer(XYZ.format("World_Street_Map"), "Basemap: Esri Street (streets, roads, towns - needs internet)", "wms")
+base_img = QgsRasterLayer(XYZ.format("World_Imagery"), "Basemap: Esri Satellite imagery (needs internet)", "wms")
+
+outline_only(county_ly, "#555555", 0.7, dash=True)
+outline_only(town_l, "#222222", 0.8, dash=True)
+label(town_l, "'Town of Lake Providence\n(already incorporated - excluded)'", 8, True, "#222222")
+outline_only(places_l, "#777777", 0.4)
+bsym = QgsFillSymbol.createSimple({"color": "#455a64", "outline_color": "#263238", "outline_width": "0.12"})
+bld_l.setRenderer(QgsSingleSymbolRenderer(bsym)); bld_l.setScaleBasedVisibility(True); bld_l.setMinimumScale(120000); bld_l.setMaximumScale(0)
+rd = QgsRuleBasedRenderer(QgsLineSymbol.createSimple({"color": "#888888", "width": "0.2"}))
+rroot = rd.rootRule()
+for name, expr, col, w in [("Highways", "\"highway\" IN ('motorway','trunk','primary')", "#e8913a", "1.0"),
+                           ("Secondary", "\"highway\" IN ('secondary','tertiary')", "#f0c24a", "0.7"),
+                           ("Local", "\"highway\" NOT IN ('motorway','trunk','primary','secondary','tertiary','track')", "#ffffff", "0.35"),
+                           ("Tracks", "\"highway\" = 'track'", "#b8a27a", "0.2")]:
+    r = QgsRuleBasedRenderer.Rule(QgsLineSymbol.createSimple({"color": col, "width": w, "capstyle": "round"}), 0, 0, expr, name)
+    rroot.appendChild(r)
+rroot.removeChildAt(0) if False else None
+osm_roads_l.setRenderer(rd)
+# census blocks: neutral outlines + population numbers (hidden by default)
+bsy = QgsFillSymbol.createSimple({"color": "0,0,0,0", "outline_color": "#6c7a89", "outline_width": "0.15"})
+blocks_l.setRenderer(QgsSingleSymbolRenderer(bsy))
+label(blocks_l, "if(\"POP20\">0, to_string(\"POP20\"), '')", 8, True, "#1f3a5f", 60000, 0)
+lake_l.setRenderer(QgsSingleSymbolRenderer(QgsFillSymbol.createSimple({"color": "#7fb5e0", "outline_color": "#3182bd", "outline_width": "0.3"})))
+water_l.setRenderer(QgsSingleSymbolRenderer(QgsFillSymbol.createSimple({"color": "#a6cee3", "outline_color": "#a6cee3", "outline_width": "0.05"})))
+roads_l.setRenderer(QgsSingleSymbolRenderer(QgsLineSymbol.createSimple({"color": "#555555", "width": "0.25"})))
+
+proj = QgsProject.instance(); proj.setCrs(QgsCoordinateReferenceSystem("EPSG:3857"))
+proj.setTitle("Louisiana City - East Carroll Parish incorporation")
 root = proj.layerTreeRoot()
-order = []
+opts = []
 for key, (ly, lbl, color, pop) in opt_layers.items():
-    fill(ly, color, 0.35, color, 0.9); ly.setName(lbl + f"  [{pop:,} pop]")
-    label(ly, f"'{key.split('_')[0]}'", 14)
-    order.append(ly)
-for ly, nm in [(roads_l, "Roads"), (water_l, "Water"), (lake_l, "Lake Providence (lake)"),
-               (town_l, "Town of Lake Providence limits"), (places_l, "Other incorporated places"),
-               (blocks_l, "2020 census blocks (population)"), (county_ly, "East Carroll Parish")]:
-    ly.setName(nm); order.append(ly)
+    option_style(ly, color); ly.setName(f"{lbl}  [{pop:,} pop]")
+    label(ly, f"'{key.split('_')[0]}  -  {pop:,} people'", 13, True, color, buf="white")
+    opts.append(ly)
+for ly, nm in [(town_l, "Town of Lake Providence limits"), (county_ly, "East Carroll Parish line"),
+               (bld_l, "Houses & buildings (Microsoft footprints)"), (blocks_l, "2020 census blocks + population"),
+               (osm_roads_l, "OSM roads (vector)"), (roads_l, "Census TIGER roads"), (lake_l, "Lake Providence (lake)"),
+               (water_l, "Water"), (places_l, "Other places")]:
+    ly.setName(nm)
+order = opts + [town_l, county_ly, bld_l, blocks_l, osm_roads_l, roads_l, lake_l, water_l, places_l, base_img, base_street]
 for ly in order:
-    proj.addMapLayer(ly, False)
-tree_order = [county_ly, *[o for o in order[:len(OPTIONS)]], town_l, places_l, lake_l, water_l, roads_l, blocks_l]
-for ly in order:
-    root.addLayer(ly)
-# order top->bottom: options, then context, blocks at bottom
-bottom = [county_ly, roads_l, town_l, places_l, lake_l, water_l, blocks_l]
-top = order[:len(OPTIONS)]
-root.setHasCustomLayerOrder(True)
-root.setCustomLayerOrder(top + [county_ly, roads_l, town_l, places_l, lake_l, water_l, blocks_l])
-for k, (ly, *_r) in opt_layers.items():
-    root.findLayer(ly.id()).setItemVisibilityChecked(k.startswith("B_"))
-root.findLayer(blocks_l.id()).setItemVisibilityChecked(True)
-root.findLayer(roads_l.id()).setItemVisibilityChecked(True)
-roads_l.setSubsetString("\"MTFCC\" IN ('S1100','S1200')")
-roads_l.setRenderer(QgsSingleSymbolRenderer(QgsLineSymbol.createSimple({"color": "#333333", "width": "0.5"})))
-label(roads_l, '"FULLNAME"', 7, False, "#222222")
+    proj.addMapLayer(ly, False); root.addLayer(ly)
+def vis(ly, on): root.findLayer(ly.id()).setItemVisibilityChecked(on)
+for ly in order: vis(ly, False)
+for ly in [town_l, county_ly, bld_l, base_street]: vis(ly, True)
+vis([l for k, (l, *_r) in opt_layers.items() if k.startswith("B_")][0], True)
 
+_tr = QgsCoordinateTransform(CRS, proj.crs(), proj.transformContext())
+def X(rect): return _tr.transformBoundingBox(rect)
+northrect = QgsRectangle(-91.27, 32.74, -91.05, 33.03)
+proj.viewSettings().setDefaultViewExtent(QgsReferencedRectangle(X(northrect), proj.crs()))
+proj.viewSettings().setPresetFullExtent(QgsReferencedRectangle(X(northrect), proj.crs()))
+bmm = proj.bookmarkManager()
+for nm, rect in [("Overview - north of Lake Providence", northrect), ("East Carroll Parish", county_ly.extent()),
+                 ("Lake Providence lake + town edge", QgsRectangle(-91.23, 32.79, -91.15, 32.87))] + \
+                [(f"Option {k.split('_')[0]}", ly.extent()) for k, (ly, *_r) in opt_layers.items()]:
+    bk = QgsBookmark(); bk.setName(nm); bk.setExtent(QgsReferencedRectangle(rect, CRS)); bmm.addBookmark(bk)
 qgz = os.path.join(ROOT, "louisiana_city.qgz")
-_ext = QgsRectangle(-91.27, 32.74, -91.05, 33.03)
-proj.viewSettings().setDefaultViewExtent(QgsReferencedRectangle(_ext, CRS))
-proj.viewSettings().setPresetFullExtent(QgsReferencedRectangle(_ext, CRS))
 proj.write(qgz); print("wrote", qgz)
 
-# ---- PNG renders -----------------------------------------------------------
-def render(path, vis_key, extent):
-    for k, (ly, *_r) in opt_layers.items():
-        root.findLayer(ly.id()).setItemVisibilityChecked(k == vis_key)
-    s = QgsMapSettings(); s.setDestinationCrs(CRS); s.setOutputSize(QSize(1400, 1500))
-    s.setExtent(extent); s.setBackgroundColor(QColor("white"))
-    s.setLayers([l for l in root.customLayerOrder() if root.findLayer(l.id()).isVisible()])
-    s.setFlag(QgsMapSettings.DrawLabeling, True)
-    img = QImage(s.outputSize(), QImage.Format_ARGB32); img.fill(QColor("white"))
-    p = QPainter(img); j = QgsMapRendererCustomPainterJob(s, p); j.start(); j.waitForFinished(); p.end()
+def only_option(key):
+    for k, (ly, *_r) in opt_layers.items(): vis(ly, k == key)
+
+def render(path, key, rect, size=(1600, 1600)):
+    only_option(key)
+    st = QgsMapSettings(); st.setDestinationCrs(proj.crs()); st.setOutputSize(QSize(*size))
+    st.setExtent(X(rect)); st.setBackgroundColor(QColor("white"))
+    st.setLayers([l for l in order if root.findLayer(l.id()).isVisible()])
+    st.setFlag(QgsMapSettings.DrawLabeling, True)
+    img = QImage(st.outputSize(), QImage.Format_ARGB32); img.fill(QColor("white"))
+    pt = QPainter(img); job = QgsMapRendererCustomPainterJob(st, pt); job.start(); job.waitForFinished(); pt.end()
     img.save(path)
 
-from qgis.PyQt.QtGui import QImage, QPainter
-ext = county_ly.extent(); ext.scale(1.05)
-north = QgsRectangle(-91.27, 32.78, -91.05, 33.03)
-for key in opt_layers:
-    render(os.path.join(OUTD, f"option_{key}.png"), key, ext)
-render(os.path.join(OUTD, "option_B_north_shore_zoom.png"), "B_north_shore", north)
-for k, (ly, *_r) in opt_layers.items():
-    root.findLayer(ly.id()).setItemVisibilityChecked(k.startswith("B_"))
-proj.write(qgz)
-
-# ---- print layouts: one PDF per option ------------------------------------
-from qgis.PyQt.QtCore import QRectF
-def layout_pdf(key, ext, name):
-    for k, (ly, *_r) in opt_layers.items():
-        root.findLayer(ly.id()).setItemVisibilityChecked(k == key)
-    lay = QgsPrintLayout(proj); lay.initializeDefaults(); lay.setName(name)
-    pg = lay.pageCollection().page(0); pg.setPageSize("A3", QgsLayoutItemPage.Orientation.Landscape)
+def layout_pdf(key, rect):
+    only_option(key)
+    lay = QgsPrintLayout(proj); lay.initializeDefaults(); lay.setName("Layout " + key)
+    lay.pageCollection().page(0).setPageSize("A3", QgsLayoutItemPage.Orientation.Landscape)
     m = QgsLayoutItemMap(lay); m.attemptSetSceneRect(QRectF(10, 20, 270, 270)); m.setFrameEnabled(True)
-    m.setExtent(ext); m.setLayers([l for l in root.customLayerOrder() if root.findLayer(l.id()).isVisible()])
-    lay.addLayoutItem(m)
+    m.setExtent(X(rect)); m.setLayers([l for l in order if root.findLayer(l.id()).isVisible()]); lay.addLayoutItem(m)
     t = QgsLayoutItemLabel(lay); t.setText(f"Louisiana City - {opt_layers[key][1]}"); t.setFont(QFont("Arial", 18, QFont.Bold))
     t.attemptSetSceneRect(QRectF(10, 5, 400, 12)); lay.addLayoutItem(t)
-    lg = QgsLayoutItemLegend(lay); lg.setLinkedMap(m); lg.setAutoUpdateModel(True)
+    lg = QgsLayoutItemLegend(lay); lg.setLinkedMap(m); lg.setLegendFilterByMapEnabled(True)
     lg.attemptSetSceneRect(QRectF(285, 20, 120, 200)); lay.addLayoutItem(lg)
     sb = QgsLayoutItemScaleBar(lay); sb.setLinkedMap(m); sb.setUnits(QgsUnitTypes.DistanceMiles); sb.setUnitLabel("mi")
     sb.setNumberOfSegments(2); sb.setUnitsPerSegment(2); sb.attemptSetSceneRect(QRectF(285, 270, 100, 15)); lay.addLayoutItem(sb)
     r = next(x for x in rows if x["option"] == opt_layers[key][1])
     n = QgsLayoutItemLabel(lay)
-    n.setText(f"Pop (2020): {r['population']:,}   Area: {r['total_sq_mi']} sq mi   Est. electors: {r['est_electors']}   25% signatures: ~{r['sigs_needed_25pct']}   >200 inhabitants: {'YES' if r['passes_200_inhabitants'] else 'NO'}\nSource: Census TIGER 2024 / 2020 PL94-171 blocks. Estimates; not a legal boundary description.")
+    n.setText(f"Pop (2020): {r['population']:,}   Structures: {r['building_footprints']:,}   Area: {r['total_sq_mi']} sq mi   Est. electors: {r['est_electors']}   25% signatures: ~{r['sigs_needed_25pct']}   >200 inhabitants: {'YES' if r['passes_200_inhabitants'] else 'NO'}\nSources: Census TIGER 2024 / 2020 blocks; Microsoft building footprints; OpenStreetMap; Esri basemap. Estimates, not a legal description.")
     n.attemptSetSceneRect(QRectF(10, 292, 400, 12)); lay.addLayoutItem(n)
     proj.layoutManager().addLayout(lay)
     QgsLayoutExporter(lay).exportToPdf(os.path.join(OUTD, f"layout_{key}.pdf"), QgsLayoutExporter.PdfExportSettings())
+
 for key in opt_layers:
-    layout_pdf(key, north if key != "D_all_rural" else ext, "Layout " + key)
-for k, (ly, *_r) in opt_layers.items():
-    root.findLayer(ly.id()).setItemVisibilityChecked(k.startswith("B_"))
+    render(os.path.join(OUTD, f"option_{key}.png"), key, northrect if key != "D_all_rural" else county_ly.extent())
+render(os.path.join(OUTD, "option_B_closeup.png"), "B_north_shore", QgsRectangle(-91.215, 32.80, -91.13, 32.87))
+for key in opt_layers:
+    layout_pdf(key, northrect if key != "D_all_rural" else county_ly.extent())
+only_option([k for k in opt_layers if k.startswith("B_")][0])
 proj.write(qgz)
 app.exitQgis()
