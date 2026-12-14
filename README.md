@@ -59,7 +59,7 @@ flowchart LR
 The governor appoints the first officers (R.S. 33:6); the largest risk is a post-vote lawsuit (R.S. 33:4). Not legal advice.
 
 ## Rebuild the maps
-1. Install QGIS (OSGeo4W) and place raw inputs in [gis/data/raw/](gis/data/raw) (not committed): Census TIGER 2024 shapefiles and tl_2024_22_tabblock20, Microsoft Louisiana building footprints (msbuildings/ec_buildings.gpkg), and an OSM extract (geofabrik/ec_osm.gpkg with layers osm_lines, osm_places).
+1. Install QGIS (OSGeo4W) and place raw inputs in gis/data/raw/ (a folder you create; ignored by git) (not committed): Census TIGER 2024 shapefiles and tl_2024_22_tabblock20, Microsoft Louisiana building footprints (msbuildings/ec_buildings.gpkg), and an OSM extract (geofabrik/ec_osm.gpkg with layers osm_lines, osm_places).
 2. Run C:\OSGeo4W\bin\python-qgis-ltr.bat gis\build_project.py.
 
 Boundary options are built from whole 2020 census blocks, excluding the Town of Lake Providence (except J/K). Legal basis: La. R.S. 33:1-33:7. Data sources: US Census Bureau, Microsoft Global ML Building Footprints, OpenStreetMap contributors, Esri basemap.
