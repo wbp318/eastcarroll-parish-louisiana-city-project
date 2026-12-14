@@ -39,6 +39,7 @@ flowchart LR
 - [gis/out/](gis/out) - per-option PNG maps, A3 layout PDFs and options_summary.csv.
 - **[docs/SOUTH_END_PLAN.md](docs/SOUTH_END_PLAN.md)** - full plan to bring Transylvania, Sondheimer and the south parish in (one municipality or two villages), with timeline, money and risks.
 - **[docs/SERVICES_PLAN_TEMPLATE.md](docs/SERVICES_PLAN_TEMPLATE.md)** - fill-in template for Attachment B of the SOS petition, the services plan the court tests.
+- **[docs/emails/](docs/emails/README.md)** - draft emails to the Registrar of Voters and the Parish Assessor, with the census-block list to attach.
 - **[docs/RECORDS_REQUESTS.md](docs/RECORDS_REQUESTS.md)** - ready-to-send requests to the Registrar, Assessor, Sheriff, Treasury, SOS and Census for the facts we cannot find online.
 - [docs/obsidian-sync.md](docs/obsidian-sync.md) - how pushes mirror the docs into the Obsidian vault.
 - [docs/PLAN.md](docs/PLAN.md) section 9 tracks the status of all 13 original issues; 7 are closed and 6 (1, 3, 5, 7, 8, 13) are open.
