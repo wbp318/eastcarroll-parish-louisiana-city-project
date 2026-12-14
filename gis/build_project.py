@@ -256,6 +256,27 @@ comm_l = save(QgsVectorLayer(os.path.join(RAW, "geofabrik", "ec_osm.gpkg") + "|l
 osm_roads = QgsVectorLayer(os.path.join(RAW, "geofabrik", "ec_osm.gpkg") + "|layername=osm_lines", "osm_roads", "ogr")
 osm_roads_l = save(run("native:clip", INPUT=osm_roads, OVERLAY=county), "osm_roads")
 
+# ---- group-quarters block and the detention center inside it -----------------------------------
+# Census blocks with 100+ people and 0 housing units are institutions. In East Carroll that is one block, 220350002002002
+# (1,590 people), which holds the East Carroll Riverbend Detention Center (sheriff address 9450 Hwy 65 S, Lake Providence).
+gq_blocks = run("native:extractbyexpression", INPUT=blocks_poly, EXPRESSION="\"HOUSING20\" = 0 AND \"POP20\" >= 100")
+gq_l = save(gq_blocks, "group_quarters_blocks")
+FAC_PT = QgsPointXY(-91.1790, 32.7395)        # centre of the large-building cluster; Census geocoder puts 219 Hollybrook Rd at -91.1821, 32.7357
+_da = QgsDistanceArea(); _da.setSourceCrs(CRS, QgsProject.instance().transformContext()); _da.setEllipsoid("GRS80")
+_fac_geoms = []
+for _f in bld.getFeatures():
+    _g = _f.geometry()
+    if _g.centroid().asPoint().distance(FAC_PT) < 0.012 and _da.measureArea(_g) >= 1500:   # big buildings within ~1.3 km
+        _fac_geoms.append(_g)
+fac_hull = QgsGeometry.unaryUnion(_fac_geoms).convexHull().buffer(0.0006, 8)
+fac_mem = QgsVectorLayer("Polygon?crs=EPSG:4269&field=name:string&field=big_buildings:int&field=note:string", "fac", "memory")
+_ff = QgsFeature(fac_mem.fields()); _ff.setGeometry(fac_hull)
+_ff.setAttributes(["East Carroll Riverbend Detention Center (approx.)", len(_fac_geoms),
+                   "outline of the large-building cluster; sheriff lists 9450 Hwy 65 S; 1,340-1,362 beds per Jaildata and InmateAid via the 2024 Riverbend memo"])
+fac_mem.dataProvider().addFeature(_ff)
+fac_l = save(fac_mem, "detention_center_approx")
+print("facility: ", len(_fac_geoms), "large buildings; block", [f["GEOID20"] for f in gq_blocks.getFeatures()])
+
 with open(os.path.join(OUTD, "options_summary.csv"), "w", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
@@ -320,6 +341,14 @@ label(osm_roads_l, "CASE WHEN \"highway\" IN ('trunk','primary','secondary') THE
 bsy = QgsFillSymbol.createSimple({"color": "0,0,0,0", "outline_color": "#6c7a89", "outline_width": "0.15"})
 blocks_l.setRenderer(QgsSingleSymbolRenderer(bsy))
 label(blocks_l, "if(\"POP20\">0, to_string(\"POP20\"), '')", 8, True, "#1f3a5f", 60000, 0)
+gsym = QgsFillSymbol(); gsym.deleteSymbolLayer(0)
+gf = QgsSimpleFillSymbolLayer(); gf.setBrushStyle(Qt.BDiagPattern); gf.setFillColor(QColor("#b71c1c")); gf.setStrokeStyle(Qt.NoPen); gsym.appendSymbolLayer(gf)
+gl = QgsSimpleLineSymbolLayer(QColor("#b71c1c"), 1.4); gl.setPenStyle(Qt.DotLine); gsym.appendSymbolLayer(gl)
+gq_l.setRenderer(QgsSingleSymbolRenderer(gsym))
+label(gq_l, "'Group-quarters block' || char(10) || to_string(\"POP20\") || ' people, ' || to_string(\"HOUSING20\") || ' housing units'", 9, True, "#b71c1c", 0, 0)
+fsym = QgsFillSymbol.createSimple({"color": "183,28,28,90", "outline_color": "#b71c1c", "outline_width": "0.9"})
+fac_l.setRenderer(QgsSingleSymbolRenderer(fsym))
+label(fac_l, "\"name\"", 8, True, "#7f0000", 0, 0)
 lake_l.setRenderer(QgsSingleSymbolRenderer(QgsFillSymbol.createSimple({"color": "#7fb5e0", "outline_color": "#3182bd", "outline_width": "0.3"})))
 water_l.setRenderer(QgsSingleSymbolRenderer(QgsFillSymbol.createSimple({"color": "#a6cee3", "outline_color": "#a6cee3", "outline_width": "0.05"})))
 roads_l.setRenderer(QgsSingleSymbolRenderer(QgsLineSymbol.createSimple({"color": "#555555", "width": "0.25"})))
@@ -338,16 +367,17 @@ for key, (ly, lbl, color, pop) in sorted(opt_layers.items()):
 for ly, nm in [(town_l, "Town of Lake Providence limits (existing)"), (comm_l, "Communities (OSM)"), (county_ly, "East Carroll Parish line"),
                (bld_l, "Houses & buildings (Microsoft footprints)"), (blocks_l, "2020 census blocks + population"),
                (osm_roads_l, "OSM roads (vector)"), (roads_l, "Census TIGER roads"), (lake_l, "Lake Providence (lake)"),
-               (water_l, "Water"), (places_l, "Other places")]:
+               (water_l, "Water"), (places_l, "Other places"),
+               (gq_l, "Group-quarters block (1,590 people, 0 housing units)"), (fac_l, "Detention center (approx. outline)")]:
     ly.setName(nm)
-order = opts + [comm_l, town_l, county_ly, bld_l, blocks_l, osm_roads_l, roads_l, lake_l, water_l, places_l, base_img, base_street]
+order = opts + [fac_l, gq_l, comm_l, town_l, county_ly, bld_l, blocks_l, osm_roads_l, roads_l, lake_l, water_l, places_l, base_img, base_street]
 grp = root.addGroup("Boundary options A-S (tick any; each has its own colour)")
 for ly in order:
     proj.addMapLayer(ly, False)
     (grp if ly in opts else root).addLayer(ly)
 def vis(ly, on): root.findLayer(ly.id()).setItemVisibilityChecked(on)
 for ly in order: vis(ly, False)
-for ly in [comm_l, town_l, county_ly, bld_l, base_street]: vis(ly, True)
+for ly in [comm_l, town_l, county_ly, bld_l, base_street, gq_l, fac_l]: vis(ly, True)
 vis([l for k, (l, *_r) in opt_layers.items() if k.startswith("B_")][0], True)
 
 _tr = QgsCoordinateTransform(CRS, proj.crs(), proj.transformContext())
@@ -359,6 +389,7 @@ bmm = proj.bookmarkManager()
 for nm, rect in [("Overview - north of Lake Providence", northrect), ("East Carroll Parish", county_ly.extent()),
                  ("Lake Providence lake + town edge", QgsRectangle(-91.23, 32.79, -91.15, 32.87)),
                  ("South end - Transylvania", QgsRectangle(-91.26, 32.62, -91.10, 32.73)),
+                 ("Detention center and group-quarters block", gq_l.extent()),
                  ("South end - Sondheimer", QgsRectangle(-91.26, 32.50, -91.10, 32.62))] + \
                 [(f"Option {k.split('_')[0]}", ly.extent()) for k, (ly, *_r) in opt_layers.items()]:
     bk = QgsBookmark(); bk.setName(nm); bk.setExtent(QgsReferencedRectangle(rect, CRS)); bmm.addBookmark(bk)
