@@ -1,6 +1,8 @@
 # Louisiana City - Incorporation Plan (East Carroll Parish)
 
-*Draft v0.2 - 2026-12-14. Planning document, not legal advice. Retain a Louisiana municipal-law attorney before filing anything.*
+*Draft v0.3 - 2026-12-14. Planning document, not legal advice. Retain a Louisiana municipal-law attorney before filing anything.*
+
+**Contents:** 1 Bottom line - 2 Boundary options (+2a H-K) - 3 Other paths - 4 Governance - 5 Step-by-step - 6 Timeline - 7 Politics - 8 Budget - 9 Open questions - 10 Sources. Open questions are tracked as [GitHub issues](https://github.com/wbp318/eastcarroll-parish-louisiana-city-project/issues).
 
 **Confidence tags:** **[V]** verified in statute text read by us - **[S]** from search summaries/news, confirm - **[E]** our estimate.
 
@@ -40,7 +42,33 @@ Notes:
 - **Pittman Island (Mississippi territory) cannot be included** - it is not Louisiana and is not in these census blocks.
 - Lake Providence's lake (Lk Providence) extends north of the town limit; the lake's north end is in the unincorporated area for B/C.
 - Every boundary should follow census-block edges where possible so the population count is exact and defensible. The final legal description needs a licensed surveyor.
-- **Map files:** `gis/louisiana_city.qgz` (QGIS project, all options as toggleable layers, block-level population choropleth, roads, water, town limits); A3 layout PDFs `gis/out/layout_*.pdf`; PNGs `gis/out/option_*.png`; table `gis/out/options_summary.csv`. Rebuild with `gis/build_project.py`.
+- **Map files:** `gis/louisiana_city.qgz` (QGIS project: 11 toggleable option layers, Esri street/satellite basemaps [needs internet], ~10.7k building footprints from Microsoft, OSM roads and communities, Lake Providence limits, census blocks with population labels, spatial bookmarks per option); A3 layout PDFs `gis/out/layout_*.pdf`; PNGs `gis/out/option_*.png`; table `gis/out/options_summary.csv`. Rebuild with `gis/build_project.py` (raw data not committed; see README).
+- **Structures vs people:** Option B has 336 building footprints (houses, barns, sheds) for 359 people, so real homes are few; the registrar's elector count matters even more.
+
+### 2.1 Which option? (decision flow)
+
+```mermaid
+flowchart TD
+    S([Start: want a new town north of Lake Providence]) --> Q1{Population over 200 inhabitants?}
+    Q1 -- No: A 107, G 61 --> X1[Not legal - enlarge boundary]
+    Q1 -- Yes --> Q2{Contiguous area?}
+    Q2 -- No: E, F are 3 parts --> X2[Add connecting blocks, redraw]
+    Q2 -- Yes --> Q3{Need Transylvania or Sondheimer?}
+    Q3 -- No --> B[B 359 people - base case]
+    B --> C[C 392 people - fallback if registrar count is thin]
+    Q3 -- Yes --> Q4{Willing to take most of rural parish?}
+    Q4 -- Yes --> HI[H 3,142 or I 3,493 - village becomes a town class]
+    Q4 -- No --> HAND[Hand-draw narrow US-65 corridor - issue 13]
+    HI --> Q5{Include south part of Lake Providence limits?}
+    Q5 -- No --> OK[Stay with H or I]
+    Q5 -- Yes --> JK[J 5,134 or K 5,485 - city class and needs LP de-annexation - issue 12]
+    classDef good fill:#d4edda,stroke:#2e7d32
+    classDef bad fill:#f8d7da,stroke:#c62828
+    classDef warn fill:#fff3cd,stroke:#ef6c00
+    class B,C good
+    class X1,X2 bad
+    class JK,HAND warn
+```
 
 
 ### 2a. Options H-K: Transylvania, Sondheimer, and part of Lake Providence (added v0.3.0)
@@ -65,6 +93,19 @@ Notes:
 
 ## 4. Governance the new village would get
 
+```mermaid
+flowchart TD
+    G[Governor - appoints first officers, R.S. 33:6] --> M[Mayor - elected at large]
+    G --> A[3 aldermen - village class, R.S. 33:382]
+    G --> P[Chief of police]
+    M -->|appoints with board approval, R.S. 33:386| CL[Clerk]
+    M -->|appoints with board approval| TC[Tax collector]
+    A -->|majority is quorum, mayor breaks ties, R.S. 33:405| M
+    CL --> AUD[LLA filings - certification or compilation by revenue]
+    P -.->|cheaper option| SH[Contract with sheriff or marshal]
+```
+
+
 Under the Lawrason Act (default for new municipalities):
 - **Village** = 1,000 or fewer inhabitants [V R.S. 33:341]. Officers: **mayor, 3 aldermen, chief of police, tax collector, clerk** [V R.S. 33:381-382]. Mayor and chief of police are elected at large. Clerk and tax collector are appointed by the mayor with board approval [V 33:386]. Quorum = majority of the board, mayor breaks ties [V 33:405].
 - A village can run lean: contract the sheriff for law enforcement instead of a police department [E]; clerk part-time.
@@ -73,6 +114,36 @@ Under the Lawrason Act (default for new municipalities):
 ---
 
 ## 5. Step-by-step plan
+
+```mermaid
+flowchart TD
+    P0[Phase 0 - counsel, chairperson, surveyor, assessor value, services plan, canvass] --> F[File petition with Secretary of State]
+    F --> N[SOS notice of filing date within 10 business days]
+    N --> R[Registrar reports elector count within 10 business days]
+    R --> NT[14-day written notice to registrar]
+    NT --> SIG[Collect signatures - 25 percent of electors, 180-day limit]
+    SIG --> CH{Registrar certifies 25 percent?}
+    CH -- No --> EX[60-day extension]
+    EX --> CH2{Still short?}
+    CH2 -- Yes --> BAR1[No petition for the area for 2 years]
+    CH2 -- No --> GOV
+    CH -- Yes --> GOV[Governor reviews and calls special election]
+    GOV --> V{Majority of area electors votes yes?}
+    V -- No --> BAR2[No petition for 2 years]
+    V -- Yes --> PUB[Publish result in parish journal]
+    PUB --> W{Lawsuit filed within 30 days?}
+    W -- Yes --> LIT[District court, appeal - months to years]
+    LIT --> W2{Incorporation upheld?}
+    W2 -- No --> BAR3[Denied - no petition for 2 years]
+    W2 -- Yes --> BORN
+    W -- No --> BORN[Municipality incorporated - filings to SOS]
+    BORN --> APP[Governor appoints officers, they post bond]
+    APP --> ORG[First meetings, budget, LLA registration, LMA training]
+    ORG --> EL[First general municipal election - date to be confirmed]
+    classDef bad fill:#f8d7da,stroke:#c62828
+    class BAR1,BAR2,BAR3 bad
+```
+
 
 ### Phase 0 - Foundations (Dec 2026 - Jan 2027)
 1. **Hire counsel**: Louisiana municipal/election attorney; ask them to review R.S. 33:1-33:7 and the 33:4 reasonableness test, and to read *Broome v. Rials* (La. Apr. 26, 2024).
@@ -117,6 +188,30 @@ Under the Lawrason Act (default for new municipalities):
 
 ## 6. Election timeline (target case)
 
+```mermaid
+gantt
+    title Louisiana City - target timeline (dates to be confirmed with the SOS)
+    dateFormat YYYY-MM-DD
+    axisFormat %b %Y
+    section Prepare
+    Counsel, surveyor, assessor, services plan, canvass :a1, 2026-12-15, 2027-01-31
+    section Petition
+    File with SOS and wait for filing-date notice       :a2, 2027-02-01, 2027-02-20
+    Registrar count and 14-day notice                    :a3, 2027-02-20, 2027-03-10
+    Collect signatures                                   :a4, 2027-03-10, 2027-04-01
+    Registrar certification and governor review          :a5, 2027-04-01, 2027-07-31
+    section Election
+    Petition blackout around Apr 17 municipal primary   :crit, b1, 2027-04-04, 2027-04-27
+    Special election Oct 9 or Nov 20 2027                :milestone, b2, 2027-10-09, 0d
+    Publish result, 30-day challenge window              :b3, 2027-10-10, 2027-11-15
+    section Stand-up
+    Governor appoints officers, first meetings           :c1, 2027-11-15, 2028-02-15
+    Appointed council governs until first municipal election :c2, 2028-02-15, 2031-06-30
+    section Risk
+    If sued - St. George took about 4.5 years            :crit, d1, 2027-11-01, 2032-04-30
+```
+
+
 | When | Event |
 |---|---|
 | Dec 2026 - Jan 2027 | Counsel, chairperson, surveyor, assessor value, services plan, canvass, registration drive |
@@ -146,6 +241,31 @@ Date risk: SOS 2027-2029 election-calendar PDFs could not be read by our tools; 
 ---
 
 ## 8. Budget (all [E] unless noted - replace with quotes)
+
+```mermaid
+flowchart LR
+    subgraph Pre[One-time - citizen funded 21k to 62k]
+      L1[Attorney 15-40k]
+      L2[Surveyor 3-10k]
+      L3[Canvass and filings 3-12k]
+    end
+    subgraph Risk[Litigation reserve 50k to 250k plus]
+      R1[33:4 challenge]
+    end
+    subgraph Y1[Year 1 operating 24k lean to 118k fuller]
+      O1[Clerk, stipends, insurance]
+      O2[Legal, CPA, sheriff contract]
+    end
+    subgraph Rev[Revenue]
+      V1[Revenue sharing 4-12k]
+      V2[Voter-approved property tax up to 7 mills]
+      V3[Voter-approved sales tax up to 2.5 percent]
+      V4[Franchise fees, fines, grants]
+    end
+    Pre --> Risk --> Y1
+    Rev --> Y1
+```
+
 
 ### 8a. One-time pre-incorporation costs (citizen-funded)
 
