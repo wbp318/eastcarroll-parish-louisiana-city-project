@@ -24,3 +24,46 @@ flowchart LR
 - **Turn off once:** OBSIDIAN_SYNC=0 git push. Never push the vault: OBSIDIAN_SYNC_PUSH=0.
 - **Vault elsewhere:** set OBSIDIAN_VAULT.
 - Keep personal notes in the vault note under "My notes", not in _repos/ (copies there are overwritten).
+
+## Sequence of a sync
+
+```mermaid
+sequenceDiagram
+    participant U as You
+    participant GH as GitHub
+    participant H as post-merge hook
+    participant T as tools obsidian_sync.py
+    participant E as vault sync_repo.py
+    participant V as Vault repo
+    U->>GH: Open pull request
+    GH-->>GH: CI passes, auto-merge
+    U->>H: git pull on main
+    H->>T: Run sync
+    T->>E: Copy tracked Markdown
+    E->>V: Write mirror and refresh note
+    T->>V: Commit only the mirror and note
+    T->>V: Push vault
+```
+
+## States of the vault copy
+
+```mermaid
+stateDiagram-v2
+    [*] --> Current
+    Current --> Stale: PR merged on GitHub
+    Stale --> Current: git pull on main runs the hook
+    Stale --> Current: python tools/obsidian_sync.py by hand
+    Current --> Skipped: OBSIDIAN_SYNC is 0
+    Skipped --> Current: unset it and pull again
+```
+
+## What gets copied where
+
+```mermaid
+flowchart LR
+    R1[README.md] --> M[Vault _repos folder mirror]
+    R2[docs folder Markdown] --> M
+    R3[.github Markdown] --> M
+    M --> N[Vault project note file list]
+    NOTE[My notes section] -. never overwritten .- N
+```

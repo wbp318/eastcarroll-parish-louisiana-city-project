@@ -26,3 +26,19 @@ jobs:
           if grep -rIl -E 'C:\\Users\\|/Users/|/home/' /tmp/qgz; then echo "local path leaked"; exit 1; fi
           if grep -a -h -o '/Author ([^)]*)' gis/out/*.pdf | grep -v 'Louisiana City project'; then echo "PDF author metadata leaked"; exit 1; fi
           if grep -rIl -i 'wbp31' /tmp/qgz; then echo "username in project"; exit 1; fi
+  mermaid:
+    name: mermaid-render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tools/mermaid-check/package-lock.json
+      - name: Install the Mermaid parser
+        working-directory: tools/mermaid-check
+        run: npm ci --no-audit --no-fund
+      - name: Every Mermaid diagram parses with the real Mermaid parser
+        working-directory: tools/mermaid-check
+        run: node check.mjs

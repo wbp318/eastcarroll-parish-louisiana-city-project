@@ -52,6 +52,40 @@ Electors are scaled from the parish voter ratio and **exclude the 1,590 group-qu
 
 Maps: QGIS layers B, L, M, S, H, I, D in [gis/louisiana_city.qgz](../gis/louisiana_city.qgz); layout PDFs [gis/out/layout_*.pdf](../gis/out). Options L and M are **draft** road-following boundaries drawn by a shortest-path script over whole census blocks ([gis/build_project.py](../gis/build_project.py)); a surveyor must redraw them.
 
+### 2.1 Estimated electors and signatures
+
+```mermaid
+xychart-beta
+    title "South end structures - estimated electors and signatures"
+    x-axis [B, S, L, M, H, I, D]
+    y-axis "People" 0 --> 1600
+    bar [235, 605, 383, 433, 1016, 1245, 1493]
+    bar [59, 152, 96, 109, 254, 312, 374]
+```
+
+### 2.2 Where the rural parish population sits
+
+```mermaid
+pie showData
+    title Rural parish 3,872 people by kind
+    "Facility block near Transylvania" : 1590
+    "North of the lake option B" : 359
+    "Rest of rural parish households" : 1923
+```
+
+### 2.3 How the south joins the north
+
+```mermaid
+flowchart LR
+    N[North area B] --- LP[Town of Lake Providence]
+    N -->|west wrap| W[H and I]
+    N -->|one block road strip on US-65| C[L and M]
+    W --> SOUTH[Transylvania and Sondheimer]
+    C --> SOUTH
+    SOUTH --- SS[S south end alone]
+    LP -->|only if the town shrinks| JK[J and K]
+```
+
 ### Class and officers depend on which count is used
 
 A municipality with **1,000 or fewer inhabitants is a village; more than 1,000 and under 5,000 is a town; 5,000+ is a city** [V R.S. 33:341]. Counting the 1,590 block or not flips L, M and S between village and town, and J/K between town and city:
@@ -97,6 +131,39 @@ flowchart TD
     G --> IGA[Intergovernmental agreement - sheriff, clerk, roads]
 ```
 
+### 3.1 Two villages working together
+
+```mermaid
+sequenceDiagram
+    participant N as North village B
+    participant S as South village S
+    participant SH as Sheriff
+    participant P as Parish and DOTD
+    participant G as Governor
+    G->>N: Appoints officers
+    G->>S: Appoints officers
+    N->>SH: Law enforcement contract
+    S->>SH: Law enforcement contract
+    N->>S: Shared clerk and attorney agreement
+    N->>P: Road and lighting agreement
+    S->>P: Road and lighting agreement
+```
+
+### 3.2 Decision gates
+
+```mermaid
+flowchart TD
+    G1{Census block confirmed as group quarters?} -- yes --> G2
+    G1 -- no --> G2
+    G2{Counsel says institutionalized people are inhabitants?} -- yes --> C1[Counted population governs class]
+    G2 -- no --> C2[Household population governs class]
+    C1 --> G3
+    C2 --> G3
+    G3{Registrar count supports 25 percent signatures?} -- yes --> F[File petition in the Feb 17 to 27 window]
+    G3 -- no --> W[Run a registration drive then recount]
+    W --> G3
+```
+
 ## 4. Step-by-step plan for the south end
 
 ### Phase S0 - Facts first (Dec 2026 - Jan 2027)
@@ -106,6 +173,32 @@ flowchart TD
 4. **Ask counsel** two questions: (a) do institutionalized people count as "inhabitants" for R.S. 33:1/33:3; (b) is a 1-block corridor "contiguous" and "reasonable" under R.S. 33:4.
 5. **Water and roads:** Transylvania is served by East Carroll Water System South (PWSID LA1035007), which buys water from the Lake Providence system and Walnut Bayou Water Association [S]. The rural north, Sondheimer and wastewater providers are **unknown** (septic presumed [E]). Parish roads are maintained by the police jury from its road fund [V]; US-65, LA-2 and LA-134 are state (DOTD) roads [E - confirm]. The services plan must name who provides what [V R.S. 33:1(A)(4)].
 6. **Canvass the south end** the way you would the north: who lives there, who is registered, who supports it. Hold a voter-registration drive; only electors sign and vote.
+
+### 4.1 What the services plan must cover
+
+```mermaid
+mindmap
+  root((Services plan))
+    Public safety
+      Sheriff contract
+      Fire protection
+    Roads
+      Parish roads by police jury
+      US-65 LA-2 LA-134 by DOTD
+      Street lights and signs
+    Water and sewer
+      East Carroll Water System South
+      Rural north unknown
+      Wastewater unknown
+    Administration
+      Clerk
+      Attorney
+      Insurance
+    Money
+      Revenue sharing
+      Property tax
+      Sales tax with voter approval
+```
 
 ### Phase S1 - Draw and file (Jan - Feb 2027)
 7. Decide structure (section 3). If two villages: the two areas must not overlap, each needs its own chairperson, name, services plan, legal description and assessed value [V R.S. 33:1(A)].
@@ -166,6 +259,22 @@ The filing rule: no copy of the petition may be filed from **13 days before thro
 
 Deadlines that drive the back half [V calendar]: the "Specials" and "Propositions" deadlines are **Jul 6, 2027 for Oct 9** and **Sep 20, 2027 for Nov 20**, so the governor must be able to call the election by then. The 2027 candidate-qualifying window for fall offices is Aug 3-5.
 
+### 5.1 Blackout windows and the safe filing window
+
+```mermaid
+gantt
+    title 2027 filing blackouts, conservative reading
+    dateFormat YYYY-MM-DD
+    axisFormat %b %d
+    section Blackout
+    Feb 6 election  :crit, b1, 2027-01-24, 2027-02-16
+    Mar 13 election :crit, b2, 2027-02-28, 2027-03-23
+    Apr 17 election :crit, b3, 2027-04-04, 2027-04-27
+    May 29 election :crit, b4, 2027-05-16, 2027-06-08
+    section Safe
+    File the petition :done, w1, 2027-02-17, 2027-02-27
+```
+
 ## 6. First general municipal election (issue 1, resolved to the extent the text allows)
 
 - R.S. 33:6: the governor-appointed officers serve until **the next general municipal election** and until successors take their oaths [V].
@@ -174,6 +283,16 @@ Deadlines that drive the back half [V calendar]: the "Specials" and "Proposition
 - The gubernatorial-year opt-in plan had to be filed by **Jan 12, 2027** and moves existing municipalities elected spring 2027 to a fall 2031 election with terms to **Jul 1, 2032** [V R.S. 33:383(A)(3)]. A municipality that does not yet exist cannot file it. A congressional-year plan must be filed at least one year before qualifying for the congressional primary at which the first election would occur [V R.S. 33:383(A)(2)].
 - **Best reading [E]:** a village created in late 2027 runs on appointed officers until the next regular four-year spring cycle, **spring 2031**, with elected officers seated **Jul 1, 2031** - about **3.5 years** of governor-appointed government. R.S. 18:402(D) is written for odd-numbered non-gubernatorial years while 2031 is a gubernatorial year, so **counsel must confirm the exact date** (and R.S. 18:402 was amended again by Acts 2025 No. 386 and Acts 2026 No. 7).
 - Politically that means the appointed council sets the first budget, taxes (with voter approval) and contracts. Plan the slate of nominees early.
+
+### 6.1 From filing to elected officers
+
+```mermaid
+timeline
+    title South end first election path
+    2027 : Feb 17 to 27 - file : Oct 9 or Nov 20 - special election
+    2028 : Governor appoints officers
+    2031 : Spring - first general municipal election : Jul 1 - officers seated
+```
 
 ## 7. Money (south-end additions to PLAN.md section 8)
 
@@ -185,6 +304,19 @@ Deadlines that drive the back half [V calendar]: the "Specials" and "Proposition
 | Scale | Group-quarters people add to the revenue-sharing population but **pay no local tax**; real tax base is farmland and houses. |
 
 **De-annexation for J/K [V]:** only the town's own council can contract its limits, by ordinance, using the annexation procedure: a petition signed by a majority of registered voters, a majority of resident owners and 25% of the property value in the area removed, then notice, a 10-day wait and a 30-day contest window (R.S. 33:171-178). Courts cannot order it (Kel-Kan v. Village of Greenwood, 428 So.2d 401 [S]). It must finish before the incorporation petition is filed because R.S. 33:1(A) requires an unincorporated area. Treat J/K as dead unless Lake Providence itself leads it.
+
+### 7.1 Money flow for two villages
+
+```mermaid
+flowchart LR
+    TR[State Treasury revenue sharing] -->|third of the excess by population| MU[All municipalities in the parish]
+    MU --> LPT[Lake Providence share]
+    MU --> NV[North village share]
+    MU --> SV[South village share]
+    ST[5 percent parish sales tax] --> PJ[Police jury, school board, sheriff]
+    NV --> OP1[Lean operating budget]
+    SV --> OP2[Lean operating budget]
+```
 
 ## 8. Risks specific to the south end
 

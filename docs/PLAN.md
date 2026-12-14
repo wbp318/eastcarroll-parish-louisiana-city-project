@@ -78,6 +78,68 @@ flowchart TD
 ```
 
 
+### 2.2 Counted versus household population
+
+```mermaid
+xychart-beta
+    title "Counted versus household population by option"
+    x-axis [A, B, C, D, E, F, G, H, I, J, K, L, M, S]
+    y-axis "People" 0 --> 6000
+    bar [107, 359, 392, 3872, 306, 334, 61, 3142, 3493, 5134, 5485, 2175, 2252, 2515]
+    bar [107, 359, 392, 2282, 306, 334, 61, 1552, 1903, 3544, 3895, 585, 662, 925]
+```
+
+### 2.3 Estimated signatures needed
+
+```mermaid
+xychart-beta
+    title "Estimated signatures needed at 25 percent of electors"
+    x-axis [A, B, C, D, E, F, G, H, I, J, K, L, M, S]
+    y-axis "Signatures" 0 --> 700
+    bar [18, 59, 65, 374, 50, 55, 10, 254, 312, 580, 638, 96, 109, 152]
+```
+
+### 2.4 Legal risk versus real electors (illustrative scores)
+
+```mermaid
+quadrantChart
+    title Options by legal risk and estimated electors
+    x-axis Low legal risk --> High legal risk
+    y-axis Few electors --> Many electors
+    quadrant-1 Big and contested
+    quadrant-2 Big and safe
+    quadrant-3 Small and safe
+    quadrant-4 Small and risky
+    B: [0.10, 0.09]
+    C: [0.12, 0.10]
+    S: [0.28, 0.23]
+    L: [0.62, 0.15]
+    M: [0.66, 0.17]
+    H: [0.72, 0.39]
+    I: [0.76, 0.48]
+    D: [0.85, 0.57]
+    J: [0.93, 0.89]
+    K: [0.97, 0.98]
+```
+
+### 2.5 Which census blocks make up each option
+
+```mermaid
+flowchart TD
+    ALL[All East Carroll census blocks] --> T{Inside Lake Providence limits?}
+    T -- yes --> OUT[Excluded, except J and K south part]
+    T -- no --> RULE{Option rule}
+    RULE --> LAT[Latitude and longitude cuts - A B C E F G H I]
+    RULE --> HUB[Within 3.5 km of Transylvania or Sondheimer - L M]
+    RULE --> SOUTH[Latitude below 32.72 - S]
+    LAT --> CON{One contiguous area?}
+    HUB --> CON
+    SOUTH --> CON
+    CON -- no --> FIX[Add cheapest chain of blocks, highways cost less]
+    CON -- yes --> DONE[Dissolve, count people, write layer]
+    FIX --> DONE
+```
+
 ### 2a. Options H-K: Transylvania, Sondheimer, and part of Lake Providence (added v0.3.0)
 
 - **How H/I were drawn:** every non-town census block with longitude >= -91.30 and latitude >= 32.64 (H, reaches Transylvania at ~32.68) or >= 32.50 (I, reaches Sondheimer at ~32.55). Transylvania is ~8 mi and Sondheimer ~15 mi south of Lake Providence, so the area must wrap around the **west** side of the town to stay contiguous. That pulls in most of the rural west parish, which is why H is 3,142 people, not a few hundred. A narrow ribbon along US-65 / LA-134 would need a hand-drawn boundary (a surveyor or manual QGIS edit).
@@ -102,6 +164,25 @@ flowchart LR
     HH --> EL[Estimated electors - signatures and vote]
     G --> CL[Maybe counts toward 200 and class - ask counsel]
     HH --> CL
+```
+
+### 3.1 Choosing a path
+
+```mermaid
+flowchart TD
+    Q{What matters most} --> A1[Lowest legal risk]
+    Q --> A2[Most inhabitants in one town]
+    Q --> A3[Two local governments are fine]
+    A1 --> P1[Path 1 incorporate B or C]
+    A2 --> P2[Path 2 incorporate D or option I]
+    A3 --> P3[B plus S as two villages]
+    P1 -.-> F4[Fallback path 4 special districts]
+    P2 -.-> F5[Long shot path 5 new parish]
+    P3 --> IGA[Intergovernmental agreement for sheriff and clerk]
+    classDef good fill:#d4edda,stroke:#2e7d32
+    classDef warn fill:#fff3cd,stroke:#ef6c00
+    class P1,P3 good
+    class P2 warn
 ```
 
 ## 3. Other viable paths (compared)
@@ -130,6 +211,19 @@ flowchart TD
     P -.->|cheaper option| SH[Contract with sheriff or marshal]
 ```
 
+
+### 4.1 Village, town or city
+
+```mermaid
+stateDiagram-v2
+    [*] --> Unincorporated
+    Unincorporated --> Village: 201 to 1000 inhabitants
+    Unincorporated --> Town: 1001 to 4999 inhabitants
+    Unincorporated --> City: 5000 or more inhabitants
+    Village --> Town: grows past 1000
+    Town --> City: grows past 5000
+    Village --> [*]
+```
 
 Under the Lawrason Act (default for new municipalities):
 - **Village** = 1,000 or fewer inhabitants [V R.S. 33:341]. Officers: **mayor, 3 aldermen, chief of police, tax collector, clerk** [V R.S. 33:381-382]. Mayor and chief of police are elected at large. Clerk and tax collector are appointed by the mayor with board approval [V 33:386]. Quorum = majority of the board, mayor breaks ties [V 33:405].
@@ -169,6 +263,62 @@ flowchart TD
     class BAR1,BAR2,BAR3 bad
 ```
 
+
+### 5.1 Who does what, in order
+
+```mermaid
+sequenceDiagram
+    participant C as Chairperson
+    participant S as Secretary of State
+    participant R as Registrar of Voters
+    participant G as Governor
+    participant E as Electors
+    participant D as District court
+    C->>S: File petition, not in a blackout window
+    S-->>C: Filing date notice
+    R-->>C: Elector count
+    C->>R: 14 day notice then signed petition
+    R->>G: Certificate of 25 percent
+    G->>E: Special election
+    E-->>C: Result
+    C->>C: Publish once in parish journal
+    D-->>C: Any suit must be filed within 30 days
+    C->>S: File petition, results and notice
+    G->>C: Appoints officers who give bond
+```
+
+### 5.2 What the court asks if someone sues under R.S. 33:4
+
+```mermaid
+flowchart TD
+    SUIT[Elector, landowner or town sues within 30 days] --> T1{Statute followed?}
+    T1 -- no --> LOSE[Incorporation denied, 2 year bar]
+    T1 -- yes --> T2{Can the village provide the proposed services in reasonable time?}
+    T2 -- no --> LOSE
+    T2 -- yes --> T3{Reasonable given adverse effects on neighbors?}
+    T3 -- no --> LOSE
+    T3 -- yes --> WIN[Incorporation upheld]
+    classDef bad fill:#f8d7da,stroke:#c62828
+    classDef good fill:#d4edda,stroke:#2e7d32
+    class LOSE bad
+    class WIN good
+```
+
+### 5.3 Petition blackout windows around the 2027 elections
+
+```mermaid
+gantt
+    title Conservative filing blackouts and the safe window
+    dateFormat YYYY-MM-DD
+    axisFormat %b %d
+    section Blackout
+    Feb 6 election  :crit, k1, 2027-01-24, 2027-02-16
+    Mar 13 election :crit, k2, 2027-02-28, 2027-03-23
+    Apr 17 election :crit, k3, 2027-04-04, 2027-04-27
+    May 29 election :crit, k4, 2027-05-16, 2027-06-08
+    section Safe
+    File here       :done, s1, 2027-02-17, 2027-02-27
+```
 
 ### Phase 0 - Foundations (Dec 2026 - Jan 2027)
 1. **Hire counsel**: Louisiana municipal/election attorney; ask them to review R.S. 33:1-33:7 and the 33:4 reasonableness test, and to read *Broome v. Rials* (La. Apr. 26, 2024).
@@ -237,6 +387,17 @@ gantt
 ```
 
 
+### 6.1 Key dates
+
+```mermaid
+timeline
+    title Target timeline
+    2026 : Dec - counsel, surveyor, canvass
+    2027 : Feb 17 to 27 - file with SOS : Mar to May - signatures and certification : Jul 6 - call deadline for Oct 9 : Oct 9 or Nov 20 - special election : Dec - officers appointed
+    2028 : First budget : Contracts with sheriff and parish
+    2031 : Spring - first general municipal election : Jul 1 - elected officers seated
+```
+
 | When | Event |
 |---|---|
 | Dec 2026 - Jan 2027 | Counsel, chairperson, surveyor, assessor value, services plan, canvass, registration drive |
@@ -257,6 +418,29 @@ Date source: official SOS 2027 election calendar (revised 12/2026), read in full
 ---
 
 ## 7. Politics and opposition (read before you file)
+
+### 7.1 Who has a stake
+
+```mermaid
+mindmap
+  root((Stakeholders))
+    Supporters
+      Residents who sign
+      Chairperson and vice chairperson
+      Voters registered in the area
+    Likely opponents
+      Town of Lake Providence
+      Police jury
+      Large landowners
+    Deciders
+      Registrar of Voters
+      Governor
+      District court
+    Helpers
+      Municipal attorney
+      Surveyor
+      Louisiana Municipal Association
+```
 
 - **Lake Providence / police jury** are the likely opponents; a loss of the northern tax base is their "adverse effect" argument. Pre-negotiate: offer an intergovernmental agreement (roads, sheriff, fire) before filing.
 - **Landowners** inside the boundary can sue; many large farms/hunting clubs have few residents but real standing. Find them first; consider drawing around hostile ownerships if population allows.
@@ -291,6 +475,42 @@ flowchart LR
     Rev --> Y1
 ```
 
+
+### 8.1 Lean first-year budget by line
+
+```mermaid
+pie showData
+    title Lean first-year operating budget about 24,300 dollars
+    "Clerk" : 9000
+    "Mayor and aldermen stipends" : 4800
+    "Insurance" : 4000
+    "Legal" : 3000
+    "CPA help" : 1500
+    "Office and training" : 2000
+```
+
+### 8.2 One-time costs, low versus high
+
+```mermaid
+xychart-beta
+    title "One-time pre-incorporation costs in dollars"
+    x-axis [Attorney, Surveyor, Filings, Canvass, Publication]
+    y-axis "Dollars" 0 --> 45000
+    bar [15000, 3000, 1000, 2000, 300]
+    bar [40000, 10000, 3000, 8000, 1500]
+```
+
+### 8.3 Who pays for what
+
+```mermaid
+flowchart LR
+    CIT[Citizens committee] --> PRE[Attorney, surveyor, canvass]
+    PAR[East Carroll Parish] --> ELE[Cost of the special election]
+    LIT[Litigation reserve] --> SUIT[Defense of a 33:4 suit]
+    STATE[State revenue sharing] --> VIL[Village general fund]
+    TAX[Voter-approved taxes] --> VIL
+    VIL --> OPS[Clerk, insurance, legal, sheriff contract]
+```
 
 ### 8a. One-time pre-incorporation costs (citizen-funded)
 
