@@ -66,6 +66,8 @@ Each office needs a boundary it can count. Send them the same package:
 
 ## 5. East Carroll Sheriff - the detention center block
 
+**Full draft email: [emails/03-sheriff.md](emails/03-sheriff.md).**
+
 The block with 1,590 people and zero housing units is the East Carroll Riverbend Detention Center [S, inferred; see [PLAN.md](PLAN.md) section 2b].
 
 > To: East Carroll Parish Sheriff's Office
@@ -75,6 +77,8 @@ The block with 1,590 people and zero housing units is the East Carroll Riverbend
 **Why:** tells us how many of the 1,590 could be electors (pretrial detainees can vote; people imprisoned on a felony conviction generally cannot [E, confirm]).
 
 ## 6. Census Bureau - the same block
+
+**Mostly answered from public data [V]:** the 2020 redistricting table P5 shows all 1,590 people in block 220350002002002 are in correctional facilities for adults ([tools/census_group_quarters.py](../tools/census_group_quarters.py) reproduces it). A short optional email for the type code, count method and a citable usual-residence statement is drafted in [emails/04-census-bureau.md](emails/04-census-bureau.md).
 
 Ask the Census Bureau's Geography Division (or look in the 2020 Count Question Resolution and Redistricting Data files) whether Block 2002 of tract 2 in East Carroll Parish, GEOID 220350002002002, is classified as a correctional facility group quarters.
 
