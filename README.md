@@ -41,7 +41,7 @@ flowchart LR
 - **[docs/SERVICES_PLAN_TEMPLATE.md](docs/SERVICES_PLAN_TEMPLATE.md)** - fill-in template for Attachment B of the SOS petition, the services plan the court tests.
 - **[docs/RECORDS_REQUESTS.md](docs/RECORDS_REQUESTS.md)** - ready-to-send requests to the Registrar, Assessor, Sheriff, Treasury, SOS and Census for the facts we cannot find online.
 - [docs/obsidian-sync.md](docs/obsidian-sync.md) - how pushes mirror the docs into the Obsidian vault.
-- [docs/PLAN.md](docs/PLAN.md) section 9 tracks the status of all 13 open issues.
+- [docs/PLAN.md](docs/PLAN.md) section 9 tracks the status of all 13 original issues; 7 are closed and 6 (1, 3, 5, 7, 8, 13) are open.
 - [Issues](https://github.com/wbp318/eastcarroll-parish-louisiana-city-project/issues) - open research questions (election dates, first-election timing, revenue sharing, de-annexation, elector counts).
 
 ## Headline findings
