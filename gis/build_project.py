@@ -33,17 +33,20 @@ ELECTOR_RATIO = 4881 / 7459
 
 # name, label, latitude cut (None = whole rural parish), colour
 OPTIONS = [
-    ("A_far_north",   "A  Far North (north of the lake, lat >= 32.865)", 32.865, "#00897b"),
-    ("B_north_shore", "B  North Shore + north (lat >= 32.840, past town limit)", 32.840, "#d81b60"),
-    ("C_north_wide",  "C  North Shore wide (lat >= 32.820)", 32.820, "#5e35b1"),
-    ("D_all_rural",   "D  Entire rural parish (everything outside Lake Providence)", None, "#1b5e20"),
-    ("E_hwy65_north", "E  US-65 / river corridor north (lat >= 32.840, lon >= -91.260)", 32.840, "#00838f", -91.260),
-    ("F_hwy65_wide",  "F  US-65 / river corridor wide (lat >= 32.820, lon >= -91.260)", 32.820, "#3949ab", -91.260),
-    ("H_north_transylvania", "H  North + Transylvania (west-side corridor; lat >= 32.64, lon >= -91.30)", None, "#0277bd"),
-    ("I_north_trans_sond", "I  North + Transylvania + Sondheimer (lat >= 32.50, lon >= -91.30)", None, "#ff6f00"),
-    ("J_H_plus_town_south", "J  H + south part of Lake Providence limits (needs LP de-annexation)", None, "#c62828"),
-    ("K_I_plus_town_south", "K  I + south part of Lake Providence limits (needs LP de-annexation)", None, "#4e342e"),
-    ("G_north_west",  "G  North, west of US-65 (lat >= 32.840, lon < -91.260)", 32.840, "#455a64", None, -91.260),
+    ("A_far_north",   "A  Far North (north of the lake, lat >= 32.865)", 32.865, "#e6194b"),
+    ("B_north_shore", "B  North Shore + north (lat >= 32.840, past town limit)", 32.840, "#f032e6"),
+    ("C_north_wide",  "C  North Shore wide (lat >= 32.820)", 32.820, "#911eb4"),
+    ("D_all_rural",   "D  Entire rural parish (everything outside Lake Providence)", None, "#3cb44b"),
+    ("E_hwy65_north", "E  US-65 / river corridor north, repaired to be contiguous (lat >= 32.840, lon >= -91.260)", 32.840, "#008080", -91.260),
+    ("F_hwy65_wide",  "F  US-65 / river corridor wide, repaired to be contiguous (lat >= 32.820, lon >= -91.260)", 32.820, "#4363d8", -91.260),
+    ("H_north_transylvania", "H  North + Transylvania (west-side corridor; lat >= 32.64, lon >= -91.30)", None, "#42d4f4"),
+    ("I_north_trans_sond", "I  North + Transylvania + Sondheimer (lat >= 32.50, lon >= -91.30)", None, "#f58231"),
+    ("J_H_plus_town_south", "J  H + south part of Lake Providence limits (needs LP de-annexation)", None, "#800000"),
+    ("K_I_plus_town_south", "K  I + south part of Lake Providence limits (needs LP de-annexation)", None, "#000075"),
+    ("G_north_west",  "G  North, west of US-65 (lat >= 32.840, lon < -91.260)", 32.840, "#808000", None, -91.260),
+    ("L_corridor_transylvania", "L  North + narrow road corridor + Transylvania (draft, road-following)", None, "#9a6324"),
+    ("M_corridor_sondheimer", "M  North + narrow road corridor + Transylvania + Sondheimer (draft, road-following)", None, "#c9a200"),
+    ("S_south_standalone", "S  South end alone (lat < 32.72, a separate second village, no Lake Providence wrap)", None, "#5a5a5a"),
 ]
 
 def shp(name):
@@ -97,6 +100,75 @@ bld_all = QgsVectorLayer(MSB + "|layername=ms_buildings", "bld", "ogr")
 bld = run("native:clip", INPUT=bld_all, OVERLAY=county)
 bld_cent = run("native:centroids", INPUT=bld)
 
+
+# ---- adjacency graph of census blocks (rook contiguity) + helpers for contiguity repair ----
+import heapq, math
+_bgeom = {f["GEOID20"]: f.geometry() for f in blocks_poly.getFeatures()}
+_idx = QgsSpatialIndex()
+_fid2gid = {}
+for _f in blocks_poly.getFeatures():
+    _idx.addFeature(_f); _fid2gid[_f.id()] = _f["GEOID20"]
+ADJ = {g: set() for g in _bgeom}
+for g, geo in _bgeom.items():
+    for fid in _idx.intersects(geo.boundingBox()):
+        h = _fid2gid[fid]
+        if h != g and h not in ADJ[g]:
+            inter = geo.intersection(_bgeom[h])
+            if inter and not inter.isEmpty() and inter.type() in (QgsWkbTypes.LineGeometry, QgsWkbTypes.PolygonGeometry):
+                ADJ[g].add(h); ADJ[h].add(g)
+_bf = {f["GEOID20"]: f for f in blocks_poly.getFeatures()}
+
+def _components(ids):
+    ids = set(ids); seen = set(); comps = []
+    for g in ids:
+        if g in seen: continue
+        comp = {g}; stack = [g]; seen.add(g)
+        while stack:
+            u = stack.pop()
+            for v in ADJ[u]:
+                if v in ids and v not in seen:
+                    seen.add(v); comp.add(v); stack.append(v)
+        comps.append(comp)
+    return comps
+
+def connect(ids, cost=lambda g: 1.0):
+    """Add the cheapest chain of non-town blocks until all selected blocks form one connected area."""
+    ids = set(ids)
+    while True:
+        comps = sorted(_components(ids), key=len, reverse=True)
+        if len(comps) == 1:
+            return ids
+        main = comps[0]; others = {g: i for i, c in enumerate(comps[1:]) for g in c}
+        dist = {g: 0.0 for g in main}; prev = {}; pq = [(0.0, g) for g in main]; heapq.heapify(pq); hit = None
+        while pq:
+            d, u = heapq.heappop(pq)
+            if d > dist.get(u, 1e18): continue
+            if u in others: hit = u; break
+            for v in ADJ[u]:
+                if v in in_town_ids: continue
+                nd = d + cost(v)
+                if nd < dist.get(v, 1e18):
+                    dist[v] = nd; prev[v] = u; heapq.heappush(pq, (nd, v))
+        if hit is None:
+            raise RuntimeError("cannot connect components")
+        while hit in prev:
+            ids.add(hit); hit = prev[hit]
+
+def _km(lat1, lon1, lat2, lon2):
+    return 6371 * 2 * math.asin(math.sqrt(math.sin(math.radians(lat2 - lat1) / 2) ** 2 +
+           math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(math.radians(lon2 - lon1) / 2) ** 2))
+HUBS = {"Transylvania": (32.6781, -91.1821), "Sondheimer": (32.5501, -91.1759)}
+HUB_KM = 3.5   # take blocks whose interior point is within 3.5 km of the community point
+def _near(f, name):
+    la, lo = HUBS[name]; return _km(float(f["INTPTLAT20"]), float(f["INTPTLON20"]), la, lo) <= HUB_KM
+def _north(f, t): return (not t) and float(f["INTPTLAT20"]) >= 32.840
+
+# blocks touching a state/US highway (draft corridor follows these; everything else costs 8x)
+_osm = QgsVectorLayer(os.path.join(RAW, "geofabrik", "ec_osm.gpkg") + "|layername=osm_lines", "osm", "ogr")
+_hwy = run("native:extractbyexpression", INPUT=_osm, EXPRESSION="\"highway\" IN ('trunk','primary','secondary')")
+_hwy_ids = {f["GEOID20"] for f in run("native:extractbylocation", INPUT=blocks_poly, PREDICATE=[0], INTERSECT=_hwy).getFeatures()}
+road_cost = lambda g: 1.0 if g in _hwy_ids else 8.0
+
 TOWN_SOUTH_LAT = 32.805   # town blocks south of this = 'south part of LP limits'
 def _strip(f, in_town, latmin):
     return (not in_town) and float(f["INTPTLON20"]) >= -91.30 and float(f["INTPTLAT20"]) >= latmin
@@ -105,6 +177,16 @@ CUSTOM = {
     "I_north_trans_sond":   lambda f, t: _strip(f, t, 32.50),
     "J_H_plus_town_south":  lambda f, t: _strip(f, t, 32.64) or (t and float(f["INTPTLAT20"]) < TOWN_SOUTH_LAT),
     "K_I_plus_town_south":  lambda f, t: _strip(f, t, 32.50) or (t and float(f["INTPTLAT20"]) < TOWN_SOUTH_LAT),
+    "L_corridor_transylvania": lambda f, t: _north(f, t) or ((not t) and _near(f, "Transylvania")),
+    "M_corridor_sondheimer":   lambda f, t: _north(f, t) or ((not t) and (_near(f, "Transylvania") or _near(f, "Sondheimer"))),
+    "S_south_standalone":      lambda f, t: (not t) and float(f["INTPTLAT20"]) < 32.72,
+}
+# after the rule-based pick, repair contiguity (E/F: fewest added blocks; L/M: follow highways)
+POST = {
+    "E_hwy65_north": lambda ids: connect(ids),
+    "F_hwy65_wide": lambda ids: connect(ids),
+    "L_corridor_transylvania": lambda ids: connect(ids, road_cost),
+    "M_corridor_sondheimer": lambda ids: connect(ids, road_cost),
 }
 rows = []
 opt_layers = {}
@@ -128,6 +210,8 @@ for key, label, cut, color, *extra in OPTIONS:
         if lon_max is not None and x >= lon_max:
             continue
         ids.append(gid)
+    if key in POST:
+        ids = sorted(POST[key](set(ids)))
     idset = ",".join(f"'{i}'" for i in ids)
     sel = run("native:extractbyexpression", INPUT=blocks_poly, EXPRESSION=f"\"GEOID20\" IN ({idset})")
     pop = sum(f["POP20"] for f in sel.getFeatures())
@@ -142,8 +226,10 @@ for key, label, cut, color, *extra in OPTIONS:
     sqmi = da.measureArea(g) / 2589988.11
     land = sum(f["ALAND20"] for f in sel.getFeatures()) / 2589988.11
     nbld = run('native:extractbylocation', INPUT=bld_cent, PREDICATE=[0], INTERSECT=dis).featureCount()
-    electors = round(pop * ELECTOR_RATIO)
-    rows.append(dict(option=label, population=pop, housing_units=hu, building_footprints=nbld, populated_blocks=pop_blocks,
+    # big blocks with zero housing units are group quarters (e.g. a prison): counted as inhabitants, rarely electors
+    gq = sum(f["POP20"] for f in sel.getFeatures() if f["HOUSING20"] == 0 and f["POP20"] >= 100)
+    electors = round((pop - gq) * ELECTOR_RATIO)
+    rows.append(dict(option=label, population=pop, group_quarters_pop=gq, household_pop=pop - gq, housing_units=hu, building_footprints=nbld, populated_blocks=pop_blocks,
                      total_sq_mi=round(sqmi, 1), land_sq_mi=round(land, 1),
                      est_electors=electors, sigs_needed_25pct=-(-electors // 4),
                      contiguous_parts=nparts, passes_200_inhabitants=pop > 200))
@@ -228,6 +314,8 @@ for name, expr, col, w in [("Highways", "\"highway\" IN ('motorway','trunk','pri
     rroot.appendChild(r)
 rroot.removeChildAt(0) if False else None
 osm_roads_l.setRenderer(rd)
+# highway shield-style labels (US-65, LA-134 ...) read from OSM 'ref'
+label(osm_roads_l, "CASE WHEN \"highway\" IN ('trunk','primary','secondary') THEN regexp_substr(\"other_tags\", '\"ref\"=>\"([^\"]+)\"') END", 8, True, "#7a3b00", 0, 0)
 # census blocks: neutral outlines + population numbers (hidden by default)
 bsy = QgsFillSymbol.createSimple({"color": "0,0,0,0", "outline_color": "#6c7a89", "outline_width": "0.15"})
 blocks_l.setRenderer(QgsSingleSymbolRenderer(bsy))
@@ -243,7 +331,7 @@ proj.setMetadata(_md)                                  # keeps the OS account na
 proj.setTitle("Louisiana City - East Carroll Parish incorporation")
 root = proj.layerTreeRoot()
 opts = []
-for key, (ly, lbl, color, pop) in opt_layers.items():
+for key, (ly, lbl, color, pop) in sorted(opt_layers.items()):
     option_style(ly, color); ly.setName(f"{lbl}  [{pop:,} pop]")
     label(ly, f"'{key.split('_')[0]}  -  {pop:,} people'", 13, True, color, buf="white")
     opts.append(ly)
@@ -253,8 +341,10 @@ for ly, nm in [(town_l, "Town of Lake Providence limits (existing)"), (comm_l, "
                (water_l, "Water"), (places_l, "Other places")]:
     ly.setName(nm)
 order = opts + [comm_l, town_l, county_ly, bld_l, blocks_l, osm_roads_l, roads_l, lake_l, water_l, places_l, base_img, base_street]
+grp = root.addGroup("Boundary options A-S (tick any; each has its own colour)")
 for ly in order:
-    proj.addMapLayer(ly, False); root.addLayer(ly)
+    proj.addMapLayer(ly, False)
+    (grp if ly in opts else root).addLayer(ly)
 def vis(ly, on): root.findLayer(ly.id()).setItemVisibilityChecked(on)
 for ly in order: vis(ly, False)
 for ly in [comm_l, town_l, county_ly, bld_l, base_street]: vis(ly, True)
@@ -267,7 +357,9 @@ proj.viewSettings().setDefaultViewExtent(QgsReferencedRectangle(X(northrect), pr
 proj.viewSettings().setPresetFullExtent(QgsReferencedRectangle(X(northrect), proj.crs()))
 bmm = proj.bookmarkManager()
 for nm, rect in [("Overview - north of Lake Providence", northrect), ("East Carroll Parish", county_ly.extent()),
-                 ("Lake Providence lake + town edge", QgsRectangle(-91.23, 32.79, -91.15, 32.87))] + \
+                 ("Lake Providence lake + town edge", QgsRectangle(-91.23, 32.79, -91.15, 32.87)),
+                 ("South end - Transylvania", QgsRectangle(-91.26, 32.62, -91.10, 32.73)),
+                 ("South end - Sondheimer", QgsRectangle(-91.26, 32.50, -91.10, 32.62))] + \
                 [(f"Option {k.split('_')[0]}", ly.extent()) for k, (ly, *_r) in opt_layers.items()]:
     bk = QgsBookmark(); bk.setName(nm); bk.setExtent(QgsReferencedRectangle(rect, CRS)); bmm.addBookmark(bk)
 qgz = os.path.join(ROOT, "louisiana_city.qgz")
@@ -300,16 +392,16 @@ def layout_pdf(key, rect):
     sb.setNumberOfSegments(2); sb.setUnitsPerSegment(2); sb.attemptSetSceneRect(QRectF(285, 270, 100, 15)); lay.addLayoutItem(sb)
     r = next(x for x in rows if x["option"] == opt_layers[key][1])
     n = QgsLayoutItemLabel(lay)
-    n.setText(f"Pop (2020): {r['population']:,}   Structures: {r['building_footprints']:,}   Area: {r['total_sq_mi']} sq mi   Est. electors: {r['est_electors']}   25% signatures: ~{r['sigs_needed_25pct']}   >200 inhabitants: {'YES' if r['passes_200_inhabitants'] else 'NO'}\nSources: Census TIGER 2024 / 2020 blocks; Microsoft building footprints; OpenStreetMap; Esri basemap. Estimates, not a legal description.")
+    n.setText(f"Pop (2020): {r['population']:,} (of which group quarters {r['group_quarters_pop']:,})   Structures: {r['building_footprints']:,}   Area: {r['total_sq_mi']} sq mi   Est. electors: {r['est_electors']}   25% signatures: ~{r['sigs_needed_25pct']}   >200 inhabitants: {'YES' if r['passes_200_inhabitants'] else 'NO'}\nSources: Census TIGER 2024 / 2020 blocks; Microsoft building footprints; OpenStreetMap; Esri basemap. Estimates, not a legal description.")
     n.attemptSetSceneRect(QRectF(10, 292, 400, 12)); lay.addLayoutItem(n)
     proj.layoutManager().addLayout(lay)
     QgsLayoutExporter(lay).exportToPdf(os.path.join(OUTD, f"layout_{key}.pdf"), QgsLayoutExporter.PdfExportSettings())
 
 for key in opt_layers:
-    render(os.path.join(OUTD, f"option_{key}.png"), key, northrect if key[0] not in "DHIJK" else county_ly.extent())
+    render(os.path.join(OUTD, f"option_{key}.png"), key, northrect if key[0] not in "DHIJKLMS" else county_ly.extent())
 render(os.path.join(OUTD, "option_B_closeup.png"), "B_north_shore", QgsRectangle(-91.215, 32.80, -91.13, 32.87))
 for key in opt_layers:
-    layout_pdf(key, northrect if key[0] not in "DHIJK" else county_ly.extent())
+    layout_pdf(key, northrect if key[0] not in "DHIJKLMS" else county_ly.extent())
 only_option([k for k in opt_layers if k.startswith("B_")][0])
 proj.write(qgz)
 sys.path.insert(0, ROOT)
