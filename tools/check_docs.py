@@ -1,9 +1,22 @@
 """CI doc checks: every Markdown doc has a Mermaid diagram, fences are balanced, relative links resolve."""
-import pathlib, re, sys
+import pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 KINDS = ("flowchart", "graph", "gantt", "sequenceDiagram", "classDiagram", "stateDiagram", "erDiagram",
          "journey", "pie", "mindmap", "timeline", "quadrantChart", "gitGraph", "sankey", "xychart")
+try:
+    TRACKED = set(subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n"))
+except Exception:
+    TRACKED = None   # not a git checkout: fall back to the filesystem
+
+def in_repo(target):
+    rel = target.relative_to(ROOT).as_posix() if ROOT in target.parents or target == ROOT else None
+    if rel is None:
+        return False
+    if TRACKED is None:
+        return target.exists()
+    return rel in TRACKED or any(t.startswith(rel.rstrip("/") + "/") for t in TRACKED)
+
 docs = [p for p in ROOT.rglob("*.md") if ".git" not in p.parts and ".github" not in p.parts and "node_modules" not in p.parts]
 errors = []
 for p in sorted(docs):
@@ -27,7 +40,7 @@ for p in sorted(docs):
             errors.append(f"{rel}: mermaid block {i} has unbalanced brackets")
     for m in re.finditer(r"\]\((?!https?://|#|mailto:)([^)\s]+)\)", text):
         target = (p.parent / m.group(1).split("#")[0]).resolve()
-        if m.group(1).split("#")[0] and not target.exists():
+        if m.group(1).split("#")[0] and not in_repo(target):
             errors.append(f"{rel}: broken relative link {m.group(1)}")
 print(f"checked {len(docs)} markdown files")
 for e in errors:
