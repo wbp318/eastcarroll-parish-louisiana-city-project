@@ -5,7 +5,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 KINDS = ("flowchart", "graph", "gantt", "sequenceDiagram", "classDiagram", "stateDiagram", "erDiagram",
          "journey", "pie", "mindmap", "timeline", "quadrantChart", "gitGraph", "sankey", "xychart")
 try:
-    TRACKED = set(subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n"))
+    TRACKED = set(subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n"))
 except Exception:
     TRACKED = None   # not a git checkout: fall back to the filesystem
 
