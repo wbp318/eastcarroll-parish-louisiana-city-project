@@ -54,7 +54,7 @@ flowchart LR
 | L, M | 2,175 / 2,252 | Draft one-block road corridor to Transylvania / Sondheimer; shoestring shape, risky |
 | S | 2,515 | South end alone as a second village; no wrap |
 
-**Heads-up:** one census block near Transylvania holds 1,590 people with zero housing units (likely a detention facility). It inflates the south-end options; those people are counted inhabitants but not voters.
+**Heads-up:** one census block south of Lake Providence holds 1,590 people with zero housing units. It is the East Carroll Riverbend Detention Center (sheriff address 9450 Highway 65 S; 1,340 to 1,362 beds listed). Those people are counted inhabitants but almost none are voters, and the block inflates every south-end option. It is its own layer in the QGIS project.
 
 The governor appoints the first officers (R.S. 33:6); the largest risk is a post-vote lawsuit (R.S. 33:4). Not legal advice.
 
