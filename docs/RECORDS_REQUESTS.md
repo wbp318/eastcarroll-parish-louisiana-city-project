@@ -23,10 +23,12 @@ flowchart LR
 
 Each office needs a boundary it can count. Send them the same package:
 1. The option letter and a PNG map from [gis/out](../gis/out) (for example option_B_north_shore.png).
-2. The list of 2020 census block numbers in the option. Export it from the GeoPackage layer named like B_north_shore_blocks in [gis/data/processed/louisiana_city.gpkg](../gis/data/processed/louisiana_city.gpkg), or ask us to produce a table.
+2. The list of 2020 census block numbers in the option: [gis/out/option_block_lists.csv](../gis/out/option_block_lists.csv), made by [gis/export_block_lists.py](../gis/export_block_lists.py).
 3. A plain-words description: "north of the Lake Providence limits, latitude 32.840 and above."
 
 ## 1. Registrar of Voters - issue 5
+
+**Full draft email: [emails/01-registrar-of-voters.md](emails/01-registrar-of-voters.md).**
 
 **Ask:** the number of active registered voters residing in the proposed area, as of the date of reply. The statute requires the Registrar to report this within 10 business days of the petition being filed [V R.S. 33:1(B)(1)(b)], so this early request is a courtesy, not a duty. By precinct is fine if a custom boundary count is not possible.
 
@@ -37,6 +39,8 @@ Each office needs a boundary it can count. Send them the same package:
 **Why:** replaces our scaled estimate (4,881 voters over 7,459 people, Oct 2022) [E] and sets the 25 percent signature target.
 
 ## 2. Parish Assessor - issue 5
+
+**Full draft email: [emails/02-parish-assessor.md](emails/02-parish-assessor.md).**
 
 **Ask:** total assessed value of immovable property inside the area, the number of parcels, and the 20 largest owners by assessed value. Assessed value is a required petition item [V R.S. 33:1(A)(3)]. Parish-wide assessed value was $69,525,933 in 2024 [V].
 
