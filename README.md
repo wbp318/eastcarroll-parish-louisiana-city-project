@@ -38,6 +38,8 @@ flowchart LR
 - [gis/louisiana_city.qgz](gis/louisiana_city.qgz) - QGIS project (open in QGIS 3.x; layers in [gis/data/processed/louisiana_city.gpkg](gis/data/processed/louisiana_city.gpkg)). Basemap tiles need internet.
 - [gis/out/](gis/out) - per-option PNG maps, A3 layout PDFs and options_summary.csv.
 - **[docs/SOUTH_END_PLAN.md](docs/SOUTH_END_PLAN.md)** - full plan to bring Transylvania, Sondheimer and the south parish in (one municipality or two villages), with timeline, money and risks.
+- **[docs/SERVICES_PLAN_TEMPLATE.md](docs/SERVICES_PLAN_TEMPLATE.md)** - fill-in template for Attachment B of the SOS petition, the services plan the court tests.
+- **[docs/RECORDS_REQUESTS.md](docs/RECORDS_REQUESTS.md)** - ready-to-send requests to the Registrar, Assessor, Sheriff, Treasury, SOS and Census for the facts we cannot find online.
 - [docs/obsidian-sync.md](docs/obsidian-sync.md) - how pushes mirror the docs into the Obsidian vault.
 - [docs/PLAN.md](docs/PLAN.md) section 9 tracks the status of all 13 open issues.
 - [Issues](https://github.com/wbp318/eastcarroll-parish-louisiana-city-project/issues) - open research questions (election dates, first-election timing, revenue sharing, de-annexation, elector counts).
