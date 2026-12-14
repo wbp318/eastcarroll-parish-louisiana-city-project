@@ -4,7 +4,7 @@
 
 **Confidence tags:** **[V]** verified in primary text we read - **[S]** secondary source, confirm - **[E]** our estimate.
 
-**Goal:** add inhabitants by including the south end of East Carroll Parish (Transylvania about 8 mi and Sondheimer about 15 mi south of Lake Providence). **Core finding:** the south end adds a lot of *counted* people but very few *voters*, because one census block there holds **1,590 people and zero housing units**. It is the **East Carroll Riverbend Detention Center** on US-65 near Hollybrook Road [S: sheriff address 9450 Highway 65 S, 1,340 to 1,362 beds, building footprints and the Census geocoder agree; see [PLAN.md](PLAN.md) section 2b]. Plan around that.
+**Goal:** add inhabitants by including the south end of East Carroll Parish (Transylvania about 8 mi and Sondheimer about 15 mi south of Lake Providence). **Core finding:** the south end adds a lot of *counted* people but very few *voters*, because one census block there holds **1,590 people and zero housing units**. The 2020 Census says all 1,590 are in **correctional facilities for adults** [V, table P5]; the facility is the **East Carroll Riverbend Detention Center** on US-65 near Hollybrook Road [S: sheriff address 9450 Highway 65 S, 1,340 to 1,362 beds, building footprints and the Census geocoder agree; see [PLAN.md](PLAN.md) section 2b]. Plan around that.
 
 ```mermaid
 flowchart TD
@@ -167,7 +167,7 @@ flowchart TD
 ## 4. Step-by-step plan for the south end
 
 ### Phase S0 - Facts first (Dec 2026 - Jan 2027)
-1. **Confirm the 1,590-person block** (GEOID 220350002002002, about 16 sq mi). We identified it as the East Carroll Riverbend Detention Center [S]. Ask the Census Bureau for its group-quarters file, and the sheriff what the April 2020 population was (county, state and federal prisoners, men and women). It is a layer in the QGIS project. Everything below changes if it is not an institution, and the sheriff becomes a key stakeholder if the facility lands inside a new municipality.
+1. **Confirm the 1,590-person block** (GEOID 220350002002002, about 16 sq mi). The Census Bureau's 2020 data already confirms all 1,590 are in correctional facilities for adults [V, see [tools/census_group_quarters.py](../tools/census_group_quarters.py)], and we identified the facility as the East Carroll Riverbend Detention Center [S]. Ask the sheriff what the April 2020 population was (county, state and federal prisoners, men and women): [emails/03-sheriff.md](emails/03-sheriff.md). It is a layer in the QGIS project. Everything below changes if it is not an institution, and the sheriff becomes a key stakeholder if the facility lands inside a new municipality.
 2. **Ask the Registrar of Voters** for registered voters by precinct for the south end (a precinct list is a faster ask than a custom boundary count). Compare with our 605 / 1,245 estimates.
 3. **Ask the Assessor** for assessed value in the south end and for the biggest landowners (farms, hunting clubs, the facility, levee district lands).
 4. **Ask counsel** two questions: (a) do institutionalized people count as "inhabitants" for R.S. 33:1/33:3; (b) is a 1-block corridor "contiguous" and "reasonable" under R.S. 33:4.
