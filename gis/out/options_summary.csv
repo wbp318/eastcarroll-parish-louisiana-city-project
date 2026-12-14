@@ -1,0 +1,5 @@
+option,population,housing_units,populated_blocks,total_sq_mi,land_sq_mi,est_electors,sigs_needed_25pct,contiguous_parts,passes_200_inhabitants
+"A  Far North (north of the lake, lat >= 32.865)",107,59,14,96.3,87.8,70,18,1,False
+"B  North Shore + north (lat >= 32.840, past town limit)",359,168,29,115.9,105.2,235,59,1,True
+C  North Shore wide (lat >= 32.820),392,194,36,130.4,119.5,257,65,1,True
+D  Entire rural parish (everything outside Lake Providence),3872,1102,171,439.1,417.3,2534,634,1,True

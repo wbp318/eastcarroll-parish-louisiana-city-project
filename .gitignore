@@ -1,0 +1,12 @@
+# Raw Census/TIGER downloads (~470 MB) - re-download; see gis/build_project.py
+gis/data/raw/
+# Python / OS / editor / QGIS scratch
+__pycache__/
+*.pyc
+*.qgz~
+*.qgs~
+*.aux.xml
+.DS_Store
+Thumbs.db
+.claude/
+.env
