@@ -2,6 +2,25 @@
 
 Planning and QGIS mapping for incorporating a new municipality, **Louisiana City**, in East Carroll Parish, Louisiana (north of Lake Providence).
 
+## Install QGIS (to view the maps)
+
+The maps live in a QGIS project, so you need QGIS 3.x (free, Windows/macOS/Linux).
+
+1. **Download** the **Long Term Release (LTR)** from <https://qgis.org/download/>.
+   - **Windows:** use the *QGIS Standalone Installer* (easiest), or the **OSGeo4W** network installer if you also want to rebuild the maps (see below).
+   - **macOS / Linux:** follow the page's instructions for your system.
+2. **Open the project:** launch QGIS, then **Project > Open** and choose `gis/louisiana_city.qgz`. (Or double-click the file.)
+3. **Get around:**
+   - **Layers panel:** tick one boundary option at a time (A-K). Option B is on by default.
+   - **View > Spatial Bookmarks:** jump to the overview, the lake, the parish, or any option.
+   - **Project > Layouts:** the A3 map layouts, one per option.
+   - If the map looks blank, click **Zoom Full** (magnifier icon) or right-click a layer > **Zoom to Layer**.
+4. **Internet needed:** the street and satellite basemaps are online Esri tiles. Without internet you still see the boundaries, buildings and town limits, just no basemap.
+
+> Don't want to install anything? The PNG maps in [`gis/out/`](gis/out) and the PDFs attached to each [release](https://github.com/wbp318/eastcarroll-parish-louisiana-city-project/releases) show the same maps.
+
+**To rebuild the project from raw data** (optional): install QGIS through **OSGeo4W** into `C:\OSGeo4W` with the `qgis-ltr` package, then follow [Rebuild the maps](#rebuild-the-maps). A standalone install uses different paths, so edit the two `C:\OSGeo4W\apps\qgis-ltr` lines near the top of `gis/build_project.py`.
+
 ```mermaid
 flowchart LR
     CEN[Census 2020 blocks and TIGER 2024] --> BUILD[gis/build_project.py]
