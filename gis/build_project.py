@@ -237,6 +237,9 @@ water_l.setRenderer(QgsSingleSymbolRenderer(QgsFillSymbol.createSimple({"color":
 roads_l.setRenderer(QgsSingleSymbolRenderer(QgsLineSymbol.createSimple({"color": "#555555", "width": "0.25"})))
 
 proj = QgsProject.instance(); proj.setCrs(QgsCoordinateReferenceSystem("EPSG:3857"))
+proj.setFilePathStorage(Qgis.FilePathType.Relative)   # portable project, no local paths
+_md = QgsProjectMetadata(); _md.setAuthor("Louisiana City project"); _md.setTitle("Louisiana City - East Carroll Parish incorporation")
+proj.setMetadata(_md)                                  # keeps the OS account name out of the PDFs/project
 proj.setTitle("Louisiana City - East Carroll Parish incorporation")
 root = proj.layerTreeRoot()
 opts = []
@@ -309,4 +312,7 @@ for key in opt_layers:
     layout_pdf(key, northrect if key[0] not in "DHIJK" else county_ly.extent())
 only_option([k for k in opt_layers if k.startswith("B_")][0])
 proj.write(qgz)
+sys.path.insert(0, ROOT)
+from sanitize_project import sanitize
+sanitize(qgz)          # anonymise + make paths relative
 app.exitQgis()
