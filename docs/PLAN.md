@@ -1,8 +1,8 @@
 # Louisiana City - Incorporation Plan (East Carroll Parish)
 
-*Draft v0.3 - 2026-12-14. Planning document, not legal advice. Retain a Louisiana municipal-law attorney before filing anything.*
+*Draft v0.4 - 2026-12-14. New in v0.4: official 2027 election calendar read, first-election date worked out, options E/F repaired, options L/M/S and group-quarters column added, [south end plan](SOUTH_END_PLAN.md). Planning document, not legal advice. Retain a Louisiana municipal-law attorney before filing anything.*
 
-**Contents:** 1 Bottom line - 2 Boundary options (+2a H-K) - 3 Other paths - 4 Governance - 5 Step-by-step - 6 Timeline - 7 Politics - 8 Budget - 9 Open questions - 10 Sources. Open questions are tracked as [GitHub issues](https://github.com/wbp318/eastcarroll-parish-louisiana-city-project/issues).
+**Contents:** 1 Bottom line - 2 Boundary options (+2a H-K, 2b L/M/S and group quarters) - 3 Other paths - 4 Governance - 5 Step-by-step - 6 Timeline - 7 Politics - 8 Budget - 9 Open questions - 10 Sources. See also the [south end plan](SOUTH_END_PLAN.md). Open questions are tracked as [GitHub issues](https://github.com/wbp318/eastcarroll-parish-louisiana-city-project/issues).
 
 **Confidence tags:** **[V]** verified in statute text read by us - **[S]** from search summaries/news, confirm - **[E]** our estimate.
 
@@ -16,6 +16,8 @@
 4. **The biggest risk is a lawsuit, not the vote.** Any elector, landowner, or affected municipality (i.e. Lake Providence) can contest within 30 days [V R.S. 33:4]. St. George's petition-to-vote took ~7 months; the court fight took ~4.5 years (*Broome v. Rials*, 4-3 for incorporation) [S].
 5. **Money is the structural problem.** A ~360-person village has almost no tax base. Realistic revenue is state revenue sharing (~$4k-$12k [E]) plus whatever a voter-approved tax or grants raise. See section 8.
 
+6. **Counted people are not voters.** One census block near Transylvania has **1,590 people and zero housing units** (very likely a detention or prison facility [E, unconfirmed]). It inflates every south-end option, but those people are not registered electors in the area. Options D to M therefore have far fewer real electors than their headline population. See section 2b and the [south end plan](SOUTH_END_PLAN.md).
+
 **Recommendation:** pursue **Option B or C**, with B as the base case and C as the fallback if a registrar count shows B is too thin. Treat the **services plan** and **boundary legal description** as the two documents that will be litigated.
 
 ---
@@ -27,22 +29,25 @@
 | A | Far north of the lake (lat >= 32.865) | 107 | 96 | 70 | 18 | **No** | yes | Not viable |
 | **B** | **North shore + everything north (lat >= 32.840)** | **359** | 116 | 235 | 59 | Yes | yes | **Base case** |
 | **C** | North shore wide (lat >= 32.820) | 392 | 130 | 257 | 65 | Yes | yes | **Fallback / bigger cushion** |
-| D | Entire rural parish outside Lake Providence | 3,872 | 439 | 2,534 | 634 | Yes | yes | Viable but a different project (see 3) |
-| E | US-65 / river corridor north | 298 | 74 | 195 | 49 | Yes | **No (3 parts)** | Fails contiguity as drawn |
-| F | US-65 corridor wide | 326 | 79 | 213 | 54 | Yes | **No (3 parts)** | Fails contiguity as drawn |
+| D | Entire rural parish outside Lake Providence | 3,872 | 439 | ~1,493 | ~374 | Yes | yes | Viable but a different project (see 3) |
+| E | US-65 / river corridor north (repaired with connecting blocks) | 306 | 85 | ~200 | ~50 | Yes | yes | Contiguous now; still much smaller than B |
+| F | US-65 corridor wide (repaired) | 334 | 90 | ~219 | ~55 | Yes | yes | Contiguous now; no better than C |
 | G | North, west of US-65 | 61 | 42 | 40 | 10 | **No** | yes | Not viable |
-| H | North + Transylvania (west-side corridor around the town) | 3,142 | 247 | ~2,050 | ~512 | Yes | yes | Viable on paper; swallows most of the rural parish (see 2a) |
-| I | North + Transylvania + Sondheimer | 3,493 | 330 | ~2,280 | ~570 | Yes | yes | Same as H, plus the far south |
-| J | H + south part of Lake Providence limits | 5,134 | 248 | ~3,350 | ~838 | Yes | yes | **Needs LP to give up territory**; pop > 5,000 = "city" class |
-| K | I + south part of Lake Providence limits | 5,485 | 331 | ~3,570 | ~893 | Yes | yes | Same as J, plus the far south |
+| H | North + Transylvania (west-side corridor around the town) | 3,142 | 247 | ~1,016 | ~254 | Yes | yes | Viable on paper; swallows most of the rural parish (see 2a) |
+| I | North + Transylvania + Sondheimer | 3,493 | 330 | ~1,245 | ~312 | Yes | yes | Same as H, plus the far south |
+| J | H + south part of Lake Providence limits | 5,134 | 248 | ~2,319 | ~580 | Yes | yes | **Needs LP to give up territory**; pop > 5,000 = "city" class |
+| K | I + south part of Lake Providence limits | 5,485 | 331 | ~2,549 | ~638 | Yes | yes | Same as J, plus the far south |
+| L | North + 1-block road corridor along US-65 + Transylvania (draft) | 2,175 | 145 | ~383 | ~96 | Yes | yes | Legal on paper; shoestring shape invites a 33:4 challenge |
+| M | L + Sondheimer (draft) | 2,252 | 157 | ~433 | ~109 | Yes | yes | Same as L, longer |
+| S | South end alone (lat < 32.72), a second village | 2,515 | 233 | ~605 | ~152 | Yes | yes | Independent of the north; no wrap |
 
 Notes:
-- Elector counts are scaled from parish-wide registered voters / population (4,881 / 7,459, Oct 2022) [E]. **The registrar's actual count (reported within 10 business days of filing) replaces these** [V R.S. 33:1(B)].
+- Elector counts are scaled from parish-wide registered voters / population (4,881 / 7,459, Oct 2022) after **removing the 1,590-person zero-housing block** where it falls inside an option [E]. **The registrar's actual count (reported within 10 business days of filing) replaces these** [V R.S. 33:1(B)].
 - Required contiguity: the petition must state all land is contiguous [V R.S. 33:1(A)(1)]. E/F could be repaired by adding the connecting blocks; that would move them toward B/C.
 - **Pittman Island (Mississippi territory) cannot be included** - it is not Louisiana and is not in these census blocks.
 - Lake Providence's lake (Lk Providence) extends north of the town limit; the lake's north end is in the unincorporated area for B/C.
 - Every boundary should follow census-block edges where possible so the population count is exact and defensible. The final legal description needs a licensed surveyor.
-- **Map files:** `gis/louisiana_city.qgz` (QGIS project: 11 toggleable option layers, Esri street/satellite basemaps [needs internet], ~10.7k building footprints from Microsoft, OSM roads and communities, Lake Providence limits, census blocks with population labels, spatial bookmarks per option); A3 layout PDFs `gis/out/layout_*.pdf`; PNGs `gis/out/option_*.png`; table `gis/out/options_summary.csv`. Rebuild with `gis/build_project.py` (raw data not committed; see README).
+- **Map files:** [gis/louisiana_city.qgz](../gis/louisiana_city.qgz) (QGIS project: 14 option layers A to M and S in one layer group, each in its own colour; Esri street/satellite basemaps [needs internet]; ~10.7k building footprints from Microsoft; OSM roads with highway labels; Lake Providence limits; census blocks with population labels; spatial bookmarks per option plus the south end); A3 layout PDFs and PNG maps in [gis/out/](../gis/out); table [gis/out/options_summary.csv](../gis/out/options_summary.csv) with group-quarters columns. Rebuild with [gis/build_project.py](../gis/build_project.py) (raw data not committed; see [README.md](../README.md)).
 - **Structures vs people:** Option B has 336 building footprints (houses, barns, sheds) for 359 people, so real homes are few; the registrar's elector count matters even more.
 
 ### 2.1 Which option? (decision flow)
@@ -52,13 +57,14 @@ flowchart TD
     S([Start: want a new town north of Lake Providence]) --> Q1{Population over 200 inhabitants?}
     Q1 -- No: A 107, G 61 --> X1[Not legal - enlarge boundary]
     Q1 -- Yes --> Q2{Contiguous area?}
-    Q2 -- No: E, F are 3 parts --> X2[Add connecting blocks, redraw]
+    Q2 -- No --> X2[Add connecting blocks - done for E and F]
     Q2 -- Yes --> Q3{Need Transylvania or Sondheimer?}
     Q3 -- No --> B[B 359 people - base case]
     B --> C[C 392 people - fallback if registrar count is thin]
     Q3 -- Yes --> Q4{Willing to take most of rural parish?}
     Q4 -- Yes --> HI[H 3,142 or I 3,493 - village becomes a town class]
-    Q4 -- No --> HAND[Hand-draw narrow US-65 corridor - issue 13]
+    Q4 -- No --> HAND[Draft narrow US-65 corridor L or M - surveyor must redraw, issue 13]
+    Q3 -- Prefer a separate south village --> SS[S south end alone - second petition]
     HI --> Q5{Include south part of Lake Providence limits?}
     Q5 -- No --> OK[Stay with H or I]
     Q5 -- Yes --> JK[J 5,134 or K 5,485 - city class and needs LP de-annexation - issue 12]
@@ -68,6 +74,7 @@ flowchart TD
     class B,C good
     class X1,X2 bad
     class JK,HAND warn
+    class SS good
 ```
 
 
@@ -76,8 +83,26 @@ flowchart TD
 - **How H/I were drawn:** every non-town census block with longitude >= -91.30 and latitude >= 32.64 (H, reaches Transylvania at ~32.68) or >= 32.50 (I, reaches Sondheimer at ~32.55). Transylvania is ~8 mi and Sondheimer ~15 mi south of Lake Providence, so the area must wrap around the **west** side of the town to stay contiguous. That pulls in most of the rural west parish, which is why H is 3,142 people, not a few hundred. A narrow ribbon along US-65 / LA-134 would need a hand-drawn boundary (a surveyor or manual QGIS edit).
 - **J/K "south part of Lake Providence limits":** modelled as town blocks with an interior point south of lat 32.805 (about 1,990 people, the dense core). **This is only legal if Lake Providence's limits shrink first.** The incorporation statute covers *unincorporated* area (R.S. 33:1). We have **not** researched de-annexation of town territory; it is an open question (issue filed). Lake Providence would very likely sue under the R.S. 33:4 adverse-effects test.
 - **Classification jump:** J (5,134) and K (5,485) exceed 5,000, which makes the new municipality a **city** under R.S. 33:341 (5-9 aldermen under 33:382, not 3). That raises costs and officers, and the 5,000 line is close enough that a recount matters.
+- **De-annexation, researched (issue 12) [V]:** a town's limits can be contracted only by ordinance of its own governing body (R.S. 33:171), using the annexation procedure (R.S. 33:176): a petition of a majority of registered voters, a majority of resident property owners and 25% of the value of resident property in the area to be removed, certified by the assessor and registrar (R.S. 33:172), one published notice and 10 days before adoption, effective 30 days after publication unless a citizen sues in that window (R.S. 33:173-175), boundary filed with the district clerk (R.S. 33:178). Owners cannot force it: *Kel-Kan v. Village of Greenwood*, 428 So.2d 401 (La. 1983), reversed a court-ordered de-annexation [S, summary only]. Because R.S. 33:1(A) requires an *unincorporated* area, all of this must be **finished before the petition is filed**. Net: J and K need Lake Providence's council to vote itself smaller first. Treat them as dead.
 - **Signature burden and electorate:** H-K have 500-900 signatures to collect and an electorate large enough to be a real, contested election.
 - **Recommendation unchanged:** B/C stay the base case. H/I are the "if needed" expansion; J/K only if LP agrees.
+
+### 2b. Options L, M, S and the group-quarters problem (added v0.4)
+
+- **L and M (draft corridor):** North area B plus every block within 3.5 km of Transylvania (L) and Sondheimer (M), joined by the cheapest chain of whole census blocks that follows state highways (cost 1 per block on a highway, 8 elsewhere). It threads along US-65 on the east side of Lake Providence, one block wide in places. Contiguous on paper [V R.S. 33:1(A)(1)] but exactly the shape Lake Providence would show a judge under R.S. 33:4. Treat it as a placeholder for the surveyor (issue 13).
+- **S (south alone):** every non-town block south of latitude 32.72. A second village with its own petition. No wrap, no corridor, no Lake Providence exhibit. See the [south end plan](SOUTH_END_PLAN.md).
+- **The 1,590-person block:** GEOID 220350002002002, about 16 sq mi, 0 housing units, near Transylvania. It is why D to M look big. Confirm what it is with the Census Bureau and the parish. Whether institutionalized people are "inhabitants" for the 200-person test and the village/town/city class [V R.S. 33:341] is not settled in anything we read; ask counsel. They are not registered electors in the area, so they add nothing to signatures or the vote.
+- **E and F repaired (issue 11):** the build script now adds the fewest connecting blocks needed, so both are one contiguous area (306 and 334 people). They are still no better than B and C. A licensed surveyor must still confirm the boundary against block edges.
+
+```mermaid
+flowchart LR
+    CEN[Census count of inhabitants] --> GQ{Block has zero housing units and 100 or more people?}
+    GQ -- Yes: 1,590 block --> G[Group quarters - counted, not electors]
+    GQ -- No --> HH[Household population]
+    HH --> EL[Estimated electors - signatures and vote]
+    G --> CL[Maybe counts toward 200 and class - ask counsel]
+    HH --> CL
+```
 
 ## 3. Other viable paths (compared)
 
@@ -153,11 +178,11 @@ flowchart TD
 5. **Get the assessed value** of immovable property in the area from the East Carroll Parish Assessor [V 33:1(A)(3)].
 6. **Draft the public-services plan** [V 33:1(A)(4)] - the document *Broome v. Rials* turned on. Be concrete: what services (roads? streetlights? contract policing? water?), who provides them, a 3-year budget (see section 8).
 7. **Canvass the area** privately: who lives there, are they registered, who supports it. Run a **voter-registration drive**: unregistered adults do not count as "electors," so registering supporters changes the 25% base (and the election electorate).
-8. Download the SOS petition form (revised 08/25). The fetched URL returned an error for us - get it from sos.la.gov directly [S].
+8. Download the SOS petition form (Rev. 08/25, 5 pages): https://www.sos.la.gov/media/32xddyrz/incorporation-petition.pdf and the chairperson affidavit (Rev. 7-16): https://www.sos.la.gov/media/gbtotyss/incorporation-petition-chairperson-affidavit-form.pdf [V]. It asks for the desired name and parishes, a population figure and assessed value, the chairperson and vice chairperson, Attachment A (legal description, map, contiguity statement), Attachment B (services list and plan, free-form, no template), signature pages of 15 lines, and a registrar certification page per parish. The old URL returns 404; current links are on the SOS election guides page: https://www.sos.la.gov/elections-voting/election-guides-handbooks
 
 ### Phase 1 - File and collect (Feb - Apr 2027)
 9. **File the petition with the Secretary of State first.** *No signatures may be collected until the chairperson receives the SOS notice of the filing date* [V 33:1(B)]. SOS notifies within 10 business days.
-   - **Do not file from 13 days before through 10 days after any election** [V 33:1(B)(1)(c)]. For the Apr 17, 2027 municipal primary [S] that blackout is about Apr 4-27; the May 29 general [S] about May 16-Jun 8 (confirm with SOS). **Target filing: early Feb 2027.**
+   - **Do not file from 13 days before through 10 days after any election** [V 33:1(B)(1)(c)]. The statute does not say whether "any election" means in the area or statewide. The official 2027 calendar [V, SOS revised 12/2026] has Feb 6 and Mar 13 (special legislative, other parishes only), **Apr 17** (municipal primary), **May 29** (municipal general), **Oct 9** and **Nov 20**. Conservative blackouts: Jan 24-Feb 16, Feb 28-Mar 23, Apr 4-27, May 16-Jun 8. **Safe filing window: Feb 17-27, 2027** (or before Jan 24). Ask the SOS in writing which reading it uses.
 10. Registrar of Voters reports the elector count within 10 business days [V]. **Now you know the real signature target** (25%).
 11. **Give written notice to the registrar at least 14 days before submitting** [V 33:1(C)(2)].
 12. **Collect signatures.** You have 180 days from the SOS notice [V 33:1(C)(2)(a)]; with ~60 needed you only need weeks. Collect well beyond 25% (aim 40%+) - the registrar strikes invalid/duplicate signatures, and signers may withdraw within 5 days of submission [V 33:1(D)]. Include the affidavit that no signatures predate the SOS notice [V].
@@ -165,7 +190,7 @@ flowchart TD
 
 ### Phase 2 - Certification and election (Apr - Nov 2027)
 14. Registrar certifies and forwards to the **governor** [V 33:2(C)].
-15. Governor checks compliance, including >200 inhabitants, and **calls a special election for the next possible special-election date under R.S. 18:402** [V 33:3(A)]. Candidate dates [S - SOS calendar PDF could not be read; verify]: **Oct 9, 2027** (qualifying Aug 3-5), **Nov 20, 2027**, or a spring 2028 date. Election cost falls on East Carroll Parish [S - confirm 33:3(B)].
+15. Governor checks compliance, including >200 inhabitants, and **calls a special election for the next possible special-election date under R.S. 18:402** [V 33:3(A)]. Fall 2027 dates from the official calendar [V]: **Oct 9** (proposition and specials deadline Jul 6) or **Nov 20** (deadline Sep 20); spring 2028 dates are not yet published. Election cost falls on East Carroll Parish [V 33:3(B)]. Municipal elections are **not** held in fall 2027 - Oct 9 is the gubernatorial primary - so incorporation rides a statewide ballot date.
 16. **Campaign.** Only electors inside the boundary vote; ~235 electors means roughly 60-120 votes decide it. Turnout operation matters more than advertising.
 17. **Vote**: majority of those voting. If it fails, no petition for any part of the area for **2 years** [V 33:3(C)].
 
@@ -182,7 +207,7 @@ flowchart TD
 25. Ask LDR / parish about collecting any municipal sales tax, and the Revenue Sharing Fund about eligibility and timing for a new municipality [open question].
 
 ### Phase 5 - First elected government (date uncertain)
-26. Officers appointed under 33:6 serve until the **next general municipal election** and until successors qualify [V]. Under R.S. 33:383, elections are every 4 years on the 18:402(D) municipal date, officers seated July 1; a municipality may opt by ordinance into congressional-year or gubernatorial-year cycles (the gubernatorial opt-in needed filing by Jan 12, 2027) [V]. One page read by our research agent referred to officers elected in spring 2027 serving until **July 1, 2032** [S]. **Open question for the SOS/LMA:** when is the first election for a village incorporated in late 2027 or 2028? Plan on the appointed council lasting up to several years unless counsel finds an earlier date.
+26. Officers appointed under 33:6 serve until the **next general municipal election** and until successors take their oaths [V]. R.S. 33:383(A)(1) sets municipal elections every 4 years on the R.S. 18:402(D) date, officers seated July 1 [V]. The spring 2027 municipal election (Apr 17 / May 29) comes before any new village can exist [V calendar]; the gubernatorial-year opt-in plan had to be filed by Jan 12, 2027 and moves existing towns to fall 2031 with terms to Jul 1, 2032 [V 33:383(A)(3)]; a not-yet-existing village cannot use it. **Best reading [E]:** the first general municipal election is the next regular spring cycle, **spring 2031**, officers seated **Jul 1, 2031** - about **3.5 years** of governor-appointed government for a village born in late 2027. Counsel must confirm the exact date because 18:402(D) is written for odd non-gubernatorial years and was amended by Acts 2025 No. 386 and Acts 2026 No. 7.
 
 ---
 
@@ -194,19 +219,19 @@ gantt
     dateFormat YYYY-MM-DD
     axisFormat %b %Y
     section Prepare
-    Counsel, surveyor, assessor, services plan, canvass :a1, 2026-12-15, 2027-01-31
+    Counsel, surveyor, assessor, services plan, canvass :a1, 2026-12-15, 2027-02-16
     section Petition
-    File with SOS and wait for filing-date notice       :a2, 2027-02-01, 2027-02-20
-    Registrar count and 14-day notice                    :a3, 2027-02-20, 2027-03-10
-    Collect signatures                                   :a4, 2027-03-10, 2027-04-01
-    Registrar certification and governor review          :a5, 2027-04-01, 2027-07-31
+    File with SOS in the Feb 17-27 window                :a2, 2027-02-17, 2027-02-27
+    Registrar count and 14-day notice                    :a3, 2027-02-27, 2027-03-31
+    Collect signatures                                   :a4, 2027-03-31, 2027-05-01
+    Registrar certification and governor review          :a5, 2027-05-01, 2027-07-06
     section Election
     Petition blackout around Apr 17 municipal primary   :crit, b1, 2027-04-04, 2027-04-27
     Special election Oct 9 or Nov 20 2027                :milestone, b2, 2027-10-09, 0d
     Publish result, 30-day challenge window              :b3, 2027-10-10, 2027-11-15
     section Stand-up
     Governor appoints officers, first meetings           :c1, 2027-11-15, 2028-02-15
-    Appointed council governs until first municipal election :c2, 2028-02-15, 2031-06-30
+    Appointed council governs until spring 2031 election :c2, 2028-02-15, 2031-07-01
     section Risk
     If sued - St. George took about 4.5 years            :crit, d1, 2027-11-01, 2032-04-30
 ```
@@ -215,19 +240,19 @@ gantt
 | When | Event |
 |---|---|
 | Dec 2026 - Jan 2027 | Counsel, chairperson, surveyor, assessor value, services plan, canvass, registration drive |
-| Early Feb 2027 | **File petition with SOS** (before the Apr 4-27 blackout) |
-| ~Feb 15 - Mar 1 2027 | SOS notice of filing date; registrar elector count |
-| Mar 2027 | 14-day notice to registrar; collect signatures (weeks) |
-| ~Apr 1 2027 | Submit signatures to registrar *(avoid conflicts with Apr 17 primary)* |
-| Apr - Jun 2027 | Registrar certification, governor review (St. George: ~months [S]) |
+| Feb 17-27 2027 | **File petition with SOS** (between the Feb 6 / Mar 13 and Apr 17 blackouts, conservative reading) |
+| ~Mar 2027 | SOS notice of filing date (within 10 business days); registrar elector count (10 business days) |
+| Mar - Apr 2027 | 14-day notice to registrar; collect signatures (weeks) |
+| ~May 2027 | Submit signatures to registrar (not on the Apr 17 or May 29 election days) |
+| May - Jul 2027 | Registrar certification, governor review; governor must be able to call by **Jul 6** for Oct 9 [V calendar] |
 | **Oct 9 or Nov 20, 2027** | **Special election** (verify with SOS) |
 | +~10 days | Publish result in parish journal |
 | +30 days | Incorporation effective if no suit |
 | Dec 2027 - Jan 2028 | Governor appoints officers; first meeting |
-| 2028 - 2031/32 | Appointed council governs until first general municipal election (verify) |
+| 2028 - Jun 2031 | Appointed council governs until the first general municipal election, **spring 2031** [E] |
 | If sued | Add months to **years** (St. George ~4.5 years [S]) |
 
-Date risk: SOS 2027-2029 election-calendar PDFs could not be read by our tools; dates above are from search summaries and "subject to change by the Legislature." **Confirm every date with the SOS Elections Division and counsel.**
+Date source: official SOS 2027 election calendar (revised 12/2026), read in full [V]; it says dates are subject to change by the Legislature. 2028-2029 calendars are not yet read. **Confirm every date with the SOS Elections Division and counsel.**
 
 ---
 
@@ -298,9 +323,9 @@ flowchart LR
 
 | Source | Estimate | Basis |
 |---|---|---|
-| State revenue sharing | ~$4,000 - $12,000/yr | ~$10-30/person x ~360 [E]; eligibility timing for a new municipality **not verified** |
-| Property tax (up to 7 mills [V]) | depends on assessed value - **get from assessor** | 1 mill = 0.001 x assessed value; farm and hunting land assess low |
-| Municipal sales tax (up to 2.5%, voter-approved [V/S]) | likely small | Area is mostly farmland with little retail; also stacks on ~10% rate [S] |
+| State revenue sharing | ~$4,000/yr at 360 people; ~$20-25k at 3,500-5,000 [E] | Fund is $90M, 80% by population and 20% by homestead to parishes; East Carroll gets only **$131,028**, and a third of the excess goes to incorporated municipalities pro rata by population, shared with Lake Providence (~3,587 people) [V FY2025-26 Act 280]. Population is the LSU AgCenter estimate and applies the **next fiscal year** [V]; a new village waits at least one year [E] |
+| Property tax (up to 7 mills [S]) | 1 mill parish-wide = ~$69.5k; the village gets only its own area's value - **get from assessor** | Parish assessed value 2024 is $69,525,933 [V]; parish millage already totals 38.57 police jury + 12.85 sheriff [V]. Farm and hunting land assess low |
+| Municipal sales tax (voter-approved [S]) | likely small | Parish-wide local tax is already 5% (school board 3%, police jury 1%, sheriff 1%) [V LLA audits]; rural areas total 10%, Lake Providence 12% [S]. Sheriff's 1% yields ~$783k parish-wide, so 1% in a 360-person farm area is tiny [E] |
 | Utility franchise fees, occupational/alcohol licenses, fines | small | |
 | Grants, donations, partnerships | variable | State/federal small-community programs |
 
@@ -315,20 +340,53 @@ flowchart LR
 
 ## 9. Open questions (research before filing)
 
-1. Exact 2027/2028 SOS election dates and qualifying; governor's special-election timing.
-2. When is the **first general municipal election** for a village incorporated after the 2027 spring cycle (33:383 / 18:402(D))?
-3. Whether any minimum-distance/area rule applies elsewhere in Title 33 (agent found none in R.S. 33:1-33:7; sweep not exhaustive).
-4. Revenue-sharing eligibility and timing for new municipalities; the population figure used.
-5. East Carroll sales-tax split, ad valorem millage, and assessed value of the area.
-6. Water/sewer provider options for residents.
-7. Any 2026-2027 bills amending R.S. 33:1-33:7 or 33:383 (not found, but not exhaustively searched).
-8. Final signed petition form and the services-plan template (SOS form URL errored in our fetch).
-9. Whether the "Louisiana City" name is acceptable for a village.
+Status after the v0.4 research pass. Each open item is a [GitHub issue](https://github.com/wbp318/eastcarroll-parish-louisiana-city-project/issues).
+
+| # | Question | Status |
+|---|---|---|
+| 1 | First general municipal election after incorporation (issue 1) | **Worked out [E]:** appointed officers until the spring 2031 cycle (section 5 step 26). Counsel to confirm |
+| 2 | 2027 election dates and blackout windows (issue 2) | **Resolved [V]** from the official SOS calendar; 2028 spring dates unpublished. Open: does "any election" mean statewide |
+| 3 | Revenue sharing eligibility and population (issue 3) | **Mostly resolved [V]:** next-fiscal-year effect; tiny amounts (section 8c). Treasury to confirm timing for a new village |
+| 4 | Minimum distance or area rule (issue 4) | **Resolved [V]:** none in R.S. 33:1-33:7 or 33:341. Only >200 inhabitants, contiguous unincorporated area, 25% signatures; the check is the R.S. 33:4(D) reasonableness test. Const. Art. VI not read |
+| 5 | Registrar elector count and assessed value (issue 5) | **Cannot be researched online.** Only the Registrar and Assessor have it; ask by precinct. Parish population 7,459 (2020), est. 6,760 (2025) [S] |
+| 6 | Sales tax split and millage (issue 6) | **Resolved [V/S]** (section 8c) |
+| 7 | Water, sewer, roads (issue 7) | **Partial:** Transylvania served by East Carroll Water System South, which buys from Lake Providence [S]; parish roads by police jury [V]; rural north and Sondheimer water and all wastewater unknown |
+| 8 | Recent bills (issue 8) | **Mostly resolved:** R.S. 33:1-33:7 show no 2025 or 2026 amendments [V]. Acts 2025 No. 354 changed R.S. 33:383 [V]; Acts 2026 No. 7 changed R.S. 18:402, text unread [S]. 2026 special-session bills not checked |
+| 9 | SOS petition form (issue 9) | **Found [V]:** petition Rev. 08/25 and chairperson affidavit Rev. 7-16 (section 5 phase 0). The services plan has no template; it is free-form |
+| 10 | Name "Louisiana City" (issue 10) | **Mostly resolved [V]:** no statute restricts a new municipality's name (R.S. 33:1(A)(5) only requires one; R.S. 33:8 covers renames). Precedent: Junction City is a village [S]. Not checked against SOS or GNIS |
+| 11 | E/F contiguity (issue 11) | **Fixed in the maps**; surveyor still needed |
+| 12 | De-annexation for J/K (issue 12) | **Resolved [V]:** only the town can do it, by ordinance, using the annexation procedure including a petition of a majority of voters, a majority of resident owners and 25% of value (section 2a). Must finish before filing. J/K effectively dead |
+| 13 | Narrow corridor (issue 13) | **Draft drawn** as options L/M; surveyor must redraw |
+
+The 1,590-person block (section 2b) is a new open item: confirm what it is.
+
+```mermaid
+flowchart LR
+    I1[Issue 1 first election] --> R1[Worked out]
+    I2[Issue 2 dates] --> R2[Resolved]
+    I6[Issue 6 taxes] --> R2
+    I3[Issue 3 revenue sharing] --> R3[Mostly resolved]
+    I11[Issue 11 contiguity] --> R2
+    I13[Issue 13 corridor] --> R3
+    I5[Issue 5 registrar and assessor] --> H[Needs a human]
+    I7[Issue 7 utilities] --> P[Partial]
+    I12[Issue 12 de-annexation] --> P
+    I4[Issues 4 8 9 10] --> L[Legal review pending]
+    classDef ok fill:#d4edda,stroke:#2e7d32
+    classDef warn fill:#fff3cd,stroke:#ef6c00
+    classDef bad fill:#f8d7da,stroke:#c62828
+    class R1,R2,R3 ok
+    class P,L warn
+    class H bad
+```
 
 ## 10. Source list
 - R.S. 33:1 https://legis.la.gov/Legis/LawPrint.aspx?d=88644 - 33:2 ...d=89485 - 33:3 ...d=90107 - 33:4 ...d=90469 - 33:5 ...d=91269 - 33:6 ...d=91316 - 33:7 ...d=91364
 - R.S. 33:341 ...d=90178 - 33:381 ...d=90347 - 33:382 ...d=90367 - 33:383 ...d=90382 - 33:386 ...d=90395 - 33:405 ...d=90486 - 33:172 ...d=89389 - 33:2801 ...d=90037
 - R.S. 24:513 https://legis.la.gov/Legis/LawPrint.aspx?d=84127 - R.S. 18:402 https://legis.la.gov/legis/Law.aspx?d=81545
 - *Broome v. Rials* https://supreme.justia.com/cases/louisiana/supreme-court/2024/2023-c-01108.html
-- SOS election calendars (verify): https://www.sos.la.gov/ElectionsAndVoting/PublishedDocuments/ElectionsCalendar2027.pdf
+- SOS 2027 election calendar (read in full, revised 12/2026): https://www.sos.la.gov/media/byfpyc5f/elections-calendar-2027.pdf
+- R.S. 18:402 ...d=81545 - R.S. 33:171, 33:176, 33:178 ...d=89388 and nearby (de-annexation)
+- Revenue sharing, FY2025-26 Act 280 (HB 462): https://www.treasury.la.gov/_files/ugd/d75eaf_17139b20c07046bd8129e907c5b64720.pdf
+- Parish sales tax and millage: Legislative Auditor reports for the East Carroll school board, police jury and sheriff (see the research notes in [south end plan](SOUTH_END_PLAN.md) section 7)
 - Census 2020 blocks (TIGER 2024 tabblock20), population totals reconcile to East Carroll 7,459.
