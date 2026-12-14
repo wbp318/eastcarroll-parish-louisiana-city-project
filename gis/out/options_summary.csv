@@ -1,12 +1,15 @@
-option,population,housing_units,building_footprints,populated_blocks,total_sq_mi,land_sq_mi,est_electors,sigs_needed_25pct,contiguous_parts,passes_200_inhabitants
-"A  Far North (north of the lake, lat >= 32.865)",107,59,138,14,96.3,87.8,70,18,1,False
-"B  North Shore + north (lat >= 32.840, past town limit)",359,168,336,29,115.9,105.2,235,59,1,True
-C  North Shore wide (lat >= 32.820),392,194,374,36,130.4,119.5,257,65,1,True
-D  Entire rural parish (everything outside Lake Providence),3872,1102,1833,171,439.1,417.3,2534,634,1,True
-"E  US-65 / river corridor north (lat >= 32.840, lon >= -91.260)",298,131,265,23,73.7,63.0,195,49,3,True
-"F  US-65 / river corridor wide (lat >= 32.820, lon >= -91.260)",326,146,288,28,79.3,68.3,213,54,3,True
-"H  North + Transylvania (west-side corridor; lat >= 32.64, lon >= -91.30)",3142,739,1259,102,246.5,228.5,2056,514,1,True
-"I  North + Transylvania + Sondheimer (lat >= 32.50, lon >= -91.30)",3493,920,1526,132,329.7,308.1,2286,572,1,True
-J  H + south part of Lake Providence limits (needs LP de-annexation),5134,1617,2203,197,247.7,229.8,3360,840,1,True
-K  I + south part of Lake Providence limits (needs LP de-annexation),5485,1798,2470,227,331.0,309.3,3589,898,1,True
-"G  North, west of US-65 (lat >= 32.840, lon < -91.260)",61,37,71,6,42.2,42.2,40,10,1,False
+option,population,group_quarters_pop,household_pop,housing_units,building_footprints,populated_blocks,total_sq_mi,land_sq_mi,est_electors,sigs_needed_25pct,contiguous_parts,passes_200_inhabitants
+"A  Far North (north of the lake, lat >= 32.865)",107,0,107,59,138,14,96.3,87.8,70,18,1,False
+"B  North Shore + north (lat >= 32.840, past town limit)",359,0,359,168,336,29,115.9,105.2,235,59,1,True
+C  North Shore wide (lat >= 32.820),392,0,392,194,374,36,130.4,119.5,257,65,1,True
+D  Entire rural parish (everything outside Lake Providence),3872,1590,2282,1102,1833,171,439.1,417.3,1493,374,1,True
+"E  US-65 / river corridor north, repaired to be contiguous (lat >= 32.840, lon >= -91.260)",306,0,306,137,272,24,84.8,74.0,200,50,1,True
+"F  US-65 / river corridor wide, repaired to be contiguous (lat >= 32.820, lon >= -91.260)",334,0,334,152,295,29,90.3,79.4,219,55,1,True
+"H  North + Transylvania (west-side corridor; lat >= 32.64, lon >= -91.30)",3142,1590,1552,739,1259,102,246.5,228.5,1016,254,1,True
+"I  North + Transylvania + Sondheimer (lat >= 32.50, lon >= -91.30)",3493,1590,1903,920,1526,132,329.7,308.1,1245,312,1,True
+J  H + south part of Lake Providence limits (needs LP de-annexation),5134,1590,3544,1617,2203,197,247.7,229.8,2319,580,1,True
+K  I + south part of Lake Providence limits (needs LP de-annexation),5485,1590,3895,1798,2470,227,331.0,309.3,2549,638,1,True
+"G  North, west of US-65 (lat >= 32.840, lon < -91.260)",61,0,61,37,71,6,42.2,42.2,40,10,1,False
+"L  North + narrow road corridor + Transylvania (draft, road-following)",2175,1590,585,289,675,44,145.2,131.0,383,96,1,True
+"M  North + narrow road corridor + Transylvania + Sondheimer (draft, road-following)",2252,1590,662,338,713,50,156.9,142.8,433,109,1,True
+"S  South end alone (lat < 32.72, a separate second village, no Lake Providence wrap)",2515,1590,925,477,846,78,232.8,225.6,605,152,1,True

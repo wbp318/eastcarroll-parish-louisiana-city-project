@@ -1,0 +1,37 @@
+# GitHub Linguist: make every language and doc type in this repo show up in the language bar.
+# Linguist hides prose/data/markup languages and treats docs/ as documentation by default; override that.
+
+# Markdown and other doc / prose formats
+*.md            linguist-detectable=true linguist-documentation=false linguist-language=Markdown
+*.markdown      linguist-detectable=true linguist-documentation=false linguist-language=Markdown
+*.mmd           linguist-detectable=true linguist-language=Mermaid
+*.mermaid       linguist-detectable=true linguist-language=Mermaid
+*.rst           linguist-detectable=true linguist-documentation=false
+*.txt           linguist-detectable=true linguist-documentation=false
+*.adoc          linguist-detectable=true linguist-documentation=false
+docs/**         linguist-documentation=false linguist-detectable=true
+
+# Data and markup
+*.csv           linguist-detectable=true linguist-language=CSV
+*.json          linguist-detectable=true
+*.geojson       linguist-detectable=true linguist-language=GeoJSON
+*.yml           linguist-detectable=true
+*.yaml          linguist-detectable=true
+*.html          linguist-detectable=true
+*.xml           linguist-detectable=true
+*.toml          linguist-detectable=true
+
+# Code
+*.py            linguist-detectable=true linguist-language=Python
+*.ps1           linguist-detectable=true linguist-language=PowerShell
+*.sh            linguist-detectable=true linguist-language=Shell
+.githooks/*     linguist-detectable=true linguist-language=Shell
+
+# Normalise line endings for text; keep generated binaries out of diffs
+* text=auto
+*.sh            text eol=lf
+.githooks/*     text eol=lf
+*.png           binary
+*.pdf           binary
+*.gpkg          binary
+*.qgz           binary
